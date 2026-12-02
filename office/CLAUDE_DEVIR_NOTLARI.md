@@ -30,7 +30,7 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - İç mekân plan konumları çizimden okunarak yaklaşık girildi. Sitede adı olmayan planların (OC-10, 11, 16, 20, 24, 25, OC-A10000.1) adlarını ben verdim. W02 OC-10'da "600/600" olabilir, 600×400 alındı. Kapı D01 845×1960 sitede (OC-A6000.3 sayfası) teyit edildi.
 - Dışarıda kalanlar: 1170×240 (OC-A11700.2, OC-17/18/19), çift modül (OC-12..15, 26, 27), iki katlı bina. Kullanıcı 1170'i şimdilik istemedi.
 - Sitede dış boya RAL 9002 gri yazıyor; konfigüratörde ilk renk "Gri beyaz (RAL 9002)" — teyit edilebilir.
-- Çakışma yasak (kullanıcı isteği): eşya başka eşyanın veya bölmenin üstüne gelemez (plans.js itemRect/wallRect/hits). Ekleme en yakın boş yere yapılır, yer yoksa uyarı; sürükleme engelde durur/kayar; döndürme ve bölme ekleme yer yoksa yapılmaz. Klima iç ünitesi yalnız bölmeler ve diğer klimalarla çakışır. Bölme–bölme çakışması kontrol edilmez (T birleşimler yüzünden).
+- Çakışma yasak (kullanıcı isteği): eşya başka eşyanın veya bölmenin üstüne gelemez (plans.js itemRect/wallRect/hits). Ekleme en yakın boş yere yapılır, yer yoksa uyarı; sürüklerken eşya imleci izler, işaret yeşil (yerleşebilir) / kırmızı (çakışma veya dışarıda); kırmızıda bırakılırsa son yeşil konuma döner; döndürme ve bölme ekleme yer yoksa yapılmaz. Klima iç ünitesi yalnız bölmeler ve diğer klimalarla çakışır. Bölme–bölme çakışması kontrol edilmez (T birleşimler yüzünden).
 - AR yok; mobil cihazda gerçek test yapılmadı.
 
 ## Kullanıcı tercihleri

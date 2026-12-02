@@ -58,7 +58,9 @@ export class ContainerScene{
       screen:new THREE.MeshStandardMaterial({color:0x15191c,roughness:.3,metalness:.3}),
       part:new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.75}),
       idoor:new THREE.MeshStandardMaterial({color:0xf7f7f5,roughness:.45}),
-      sel:new THREE.MeshBasicMaterial({color:0xba1f35,transparent:true,opacity:.14,depthWrite:false}),
+      selOk:new THREE.MeshBasicMaterial({color:0x2e9a52,transparent:true,opacity:.2,depthWrite:false}),
+      selBad:new THREE.MeshBasicMaterial({color:0xd0273e,transparent:true,opacity:.3,depthWrite:false}),
+      lineOk:new THREE.LineBasicMaterial({color:0x2e9a52}),lineBad:new THREE.LineBasicMaterial({color:0xd0273e}),
       dark:new THREE.MeshStandardMaterial({color:0x22272b,roughness:.6}),
       pvc:new THREE.MeshStandardMaterial({color:0xf4f5f4,roughness:.35}),
       glass:new THREE.MeshStandardMaterial({color:0x50687a,roughness:.04,metalness:.55,transparent:true,opacity:.6,envMapIntensity:1.6}),
@@ -253,7 +255,7 @@ export class ContainerScene{
         for(const [s0,s1,h0,h1] of [[c-hw-.03,c-hw,y0,y0+dh],[c+hw,c+hw+.03,y0,y0+dh],[c-hw-.03,c+hw+.03,y0+dh,y0+dh+.03]]){
           const [fx,fz]=[ax+dir.x*(s0+s1)/2,az+dir.z*(s0+s1)/2];this.box(s1-s0,h1-h0,T+.012,this.mat.dark,[fx,(h0+h1)/2,fz],rot,g,false);}
       }else seg(0,len,y0,yc);
-      if(I.sel===w.id){const [mx,mz]=[(ax+bx)/2,(az+bz)/2];const m=new THREE.Mesh(new THREE.BoxGeometry(len+.06,yc-y0+.02,T+.06),this.mat.sel);m.position.set(mx,(y0+yc)/2,mz);m.rotation.y=rot;g.add(m);}
+      {const [mx,mz]=[(ax+bx)/2,(az+bz)/2];this.addMark(g,new THREE.BoxGeometry(len+.06,yc-y0+.02,T+.06),[mx,(y0+yc)/2,mz],rot,I.sel===w.id);}
     }
     for(const it of I.items||[]){
       const spec=FURN[it.t];if(!spec)continue;
@@ -261,9 +263,18 @@ export class ContainerScene{
       const g=new THREE.Group();g.position.set(x,y0,z);g.rotation.y=THREE.MathUtils.degToRad(it.r||0);g.userData={kind:'item',id:it.id};this.room.add(g);
       this.layer=g;this.furniture(it.t,w,d);this.layer=this.group;
       g.traverse(o=>{if(o.isMesh){o.userData={kind:'item',id:it.id};this.roomPick.push(o);}});
-      if(I.sel===it.id){const m=new THREE.Mesh(new THREE.BoxGeometry(w+.06,.012,d+.06),this.mat.sel);m.position.y=.008;g.add(m);
-        const ln=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.06,.012,d+.06)),new THREE.LineBasicMaterial({color:0xba1f35}));ln.position.y=.008;g.add(ln);}
+      this.addMark(g,new THREE.BoxGeometry(w+.06,.03,d+.06),[0,.015,0],0,I.sel===it.id);
     }
+  }
+  // Placement marker under an item or along a partition: green = fits, red = blocked (shown while selected or dragged).
+  addMark(g,geo,pos,rot,on){
+    const fill=new THREE.Mesh(geo,this.mat.selOk),line=new THREE.LineSegments(new THREE.EdgesGeometry(geo),this.mat.lineOk);
+    for(const m of [fill,line]){m.position.set(...pos);m.rotation.y=rot;m.visible=on;m.renderOrder=2;g.add(m);}
+    g.userData.mark=[fill,line];
+  }
+  setMark(g,state){
+    const mk=g.userData.mark;if(!mk)return;const bad=state==='bad';
+    mk[0].visible=mk[1].visible=!!state;mk[0].material=bad?this.mat.selBad:this.mat.selOk;mk[1].material=bad?this.mat.lineBad:this.mat.lineOk;
   }
   // Simple furniture models. Local axes: x across the front (width w), z towards the front (depth d), y up from the floor.
   furniture(t,w,d){
@@ -324,7 +335,7 @@ export class ContainerScene{
     if(!hit){this.down2=[e.clientX,e.clientY];return;}
     const {kind,id}=hit.object.userData;let obj=hit.object;while(obj.parent&&obj.parent!==this.room)obj=obj.parent;
     const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-(BASE+.02)),p=new THREE.Vector3();ray.ray.intersectPlane(plane,p);
-    this.drag={kind,id,obj,plane,start:p.clone(),orig:obj.position.clone(),moved:false,x0:e.clientX,y0:e.clientY,axis:null};
+    this.drag={kind,id,obj,plane,start:p.clone(),orig:obj.position.clone(),moved:false,x0:e.clientX,y0:e.clientY,axis:null,valid:[0,0]};this.setMark(obj,'ok');
     if(kind==='wall')this.drag.axis=obj.userData.axis;
     this.controls.enabled=false;this.dragDone=true;e.stopPropagation();
     try{this.renderer.domElement.setPointerCapture(e.pointerId);}catch{}
@@ -335,18 +346,17 @@ export class ContainerScene{
     const p=new THREE.Vector3();if(!this.floorHit(e).ray.intersectPlane(g.plane,p))return;
     const snap=v=>Math.round(v*20)/20;let dx=snap(p.x-g.start.x),dz=snap(p.z-g.start.z);
     if(g.axis==='x')dz=0;if(g.axis==='z')dx=0;
-    // Stop at obstacles: try the full move, then sliding along one axis, else stay at the last free position.
-    if(this.canMove){
-      const ok=(x,z)=>this.canMove(g.kind,g.id,Math.round(x*100),Math.round(z*100));
-      if(!ok(dx,dz)){if(ok(dx,g.dz||0))dz=g.dz||0;else if(ok(g.dx||0,dz))dx=g.dx||0;else return;}
-    }
-    g.obj.position.set(g.orig.x+dx,g.orig.y,g.orig.z+dz);g.dx=dx;g.dz=dz;
+    // The item follows the pointer; the marker turns red where it cannot be placed. Dropping there returns it to the last free spot.
+    const ok=!this.canMove||this.canMove(g.kind,g.id,Math.round(dx*100),Math.round(dz*100));
+    if(ok)g.valid=[dx,dz];
+    g.obj.position.set(g.orig.x+dx,g.orig.y,g.orig.z+dz);this.setMark(g.obj,ok?'ok':'bad');
   }
   dragEnd(e){
     const g=this.drag;
     if(!g){if(this.down2&&this.editRoom&&Math.hypot(e.clientX-this.down2[0],e.clientY-this.down2[1])<6&&this.onRoomPick)this.onRoomPick(null);this.down2=null;return;}
     this.drag=null;this.controls.enabled=true;
-    if(g.moved&&(g.dx||g.dz)){if(this.onRoomMove)this.onRoomMove(g.kind,g.id,Math.round((g.dx||0)*100),Math.round((g.dz||0)*100));}
+    const [vx,vz]=g.valid;
+    if(g.moved&&(vx||vz)){if(this.onRoomMove)this.onRoomMove(g.kind,g.id,Math.round(vx*100),Math.round(vz*100));}
     else if(this.onRoomPick)this.onRoomPick({kind:g.kind,id:g.id});
   }
   buildDimensions(cfg,L,D,H){
