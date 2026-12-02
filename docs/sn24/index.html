@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ba1f35">
+<meta name="robots" content="noindex">
+<title>SN-24 Toilet Cabin · 3D Viewer | Module-T UK</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./assets/sn24-w50.glb" as="fetch" crossorigin>
+<link rel="stylesheet" href="./assets/style.css?v=20">
+<script>self.ModelViewerElement={meshoptDecoderLocation:'./assets/meshopt_decoder.js'};</script>
+<script type="module" src="./assets/model-viewer.min.js"></script>
+<script type="module" src="./assets/app.js?v=20"></script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="title">
+      <p class="eyebrow" data-i18n="eyebrow">Sanitary cabins</p>
+      <h1>SN-24 <span data-i18n="subtitle">Single toilet cabin</span></h1>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" aria-pressed="true">EN</button><button data-lang="tr" aria-pressed="false">TR</button>
+      </div>
+      <a class="cta cta-top" id="quote-top" href="https://module-t.co.uk/contact/" target="_top" rel="noopener" data-i18n="quote">Get a quote</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="viewer-card" id="viewer-card" aria-label="3D viewer">
+      <div class="viewer-tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="3d" data-i18n="tab3d">3D view</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="photos" data-i18n="tabPhotos">Photos</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="plan" data-i18n="tabPlan">Floor plan</button>
+        <div class="tab-tools">
+          <button class="icon" id="snapshot" data-i18n-label="snapshot" aria-label="Download image" disabled><svg viewBox="0 0 24 24"><path d="M8 6l1.5-2h5L16 6h4v14H4V6z"/><circle cx="12" cy="12.5" r="3.5"/></svg></button>
+          <button class="icon" id="fullscreen" data-i18n-label="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="panel" id="panel-3d">
+          <model-viewer id="viewer" src="./assets/sn24-w50.glb" alt="Module-T SN-24 toilet cabin, 143 × 143 cm footprint, 230 cm high"
+            camera-controls disable-pan touch-action="pan-y" interaction-prompt="none"
+            camera-orbit="-25deg 72deg 9m" camera-target="0m 0.92m 0m" field-of-view="30deg"
+            min-camera-orbit="auto 0deg 2m" max-camera-orbit="auto 92deg 11m" interpolation-decay="140"
+            environment-image="neutral" exposure="1" tone-mapping="aces"
+            shadow-intensity="1.15" shadow-softness=".85" animation-name="Kapi"
+            ar ar-modes="webxr quick-look" ar-scale="fixed" loading="eager">
+            <div slot="progress-bar" class="progress"><div id="progress-fill"></div></div>
+            <button slot="ar-button" class="ar-button" id="ar-button"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span data-i18n="ar">View in your space</span></button>
+            <div class="dim" slot="hotspot-dim-w" data-position="0m 0.02m 0.9m" data-normal="0m 0m 1m" hidden>143 cm</div>
+            <div class="dim" slot="hotspot-dim-d" data-position="0.88m 0.02m 0m" data-normal="1m 0m 0m" hidden>143 cm</div>
+            <div class="dim" slot="hotspot-dim-h" data-position="-0.72m 1.15m 0.72m" data-normal="0m 0m 1m" hidden>230 cm</div>
+          </model-viewer>
+
+          <div class="door-actions" role="group">
+            <button id="door-open" data-i18n="doorOpen" disabled>Open door</button>
+            <button id="door-close" data-i18n="doorClose" disabled>Close door</button>
+          </div>
+          <div class="zoom">
+            <button class="icon" id="zoom-in" aria-label="Zoom in" disabled>+</button>
+            <button class="icon" id="zoom-out" aria-label="Zoom out" disabled>−</button>
+          </div>
+          <div class="views" role="group">
+            <button data-view="perspective" class="active" data-i18n="vExterior" disabled>Exterior</button>
+            <button data-view="front" data-i18n="vFront" disabled>Front</button>
+            <button data-view="right" data-i18n="vSide" disabled>Side</button>
+            <button data-view="interior" data-i18n="vInterior" disabled>Interior</button>
+          </div>
+          <p class="hint" data-i18n="hint">Drag to rotate · click the door or the red points</p>
+
+          <div class="info-card" id="info-card" hidden>
+            <button class="icon close" id="info-close" aria-label="Close">×</button>
+            <span class="kicker" data-i18n="kicker">Specification</span>
+            <h3 id="info-title"></h3>
+            <dl id="info-facts"></dl>
+          </div>
+          <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Loading 3D model</span></div>
+          <div class="overlay error" id="model-error" hidden><strong data-i18n="errTitle">The 3D view could not be opened.</strong><p data-i18n="errText">You can still see the photos and the floor plan.</p><button class="btn" id="retry" data-i18n="retry">Try again</button></div>
+        </div>
+        <div class="panel image-panel" id="panel-photos" hidden>
+          <img id="photo" src="./assets/exterior.webp" alt="SN-24 exterior">
+          <div class="thumbs">
+            <button class="active" data-photo="exterior"><img src="./assets/exterior.webp" alt=""></button>
+            <button data-photo="front"><img src="./assets/front.webp" alt=""></button>
+          </div>
+        </div>
+        <div class="panel image-panel plan" id="panel-plan" hidden>
+          <img src="./assets/plan.webp" alt="SN-24 floor plan, 143 × 143 cm">
+        </div>
+      </div>
+
+      <div class="toolbar" id="toolbar">
+        <button class="chip" id="t-dims" aria-pressed="false" data-i18n="tDims" disabled>Dimensions</button>
+        <button class="chip" id="t-points" aria-pressed="true" data-i18n="tPoints" disabled>Info points</button>
+        <button class="chip" id="t-figure" aria-pressed="false" data-i18n="tFigure" disabled>Scale figure</button>
+        <button class="chip" id="t-rotate" aria-pressed="false" disabled>360°</button>
+        <button class="link" id="reset" data-i18n="reset" disabled>Reset view</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <dl class="specs">
+        <div><dt data-i18n="sWidth">Width</dt><dd>143<span>cm</span></dd></div>
+        <div><dt data-i18n="sDepth">Depth</dt><dd>143<span>cm</span></dd></div>
+        <div><dt data-i18n="sHeight">Height</dt><dd>230<span>cm</span></dd></div>
+        <div><dt data-i18n="sArea">Floor area</dt><dd id="area">2.05<span>m²</span></dd></div>
+      </dl>
+
+      <div class="steps" role="tablist">
+        <button class="step active" data-step="structure" role="tab" aria-selected="true"><b>1</b><span data-i18n="stStructure">Structure</span></button>
+        <button class="step" data-step="sanitary" role="tab" aria-selected="false"><b>2</b><span data-i18n="stSanitary">Sanitary</span></button>
+        <button class="step" data-step="extras" role="tab" aria-selected="false"><b>3</b><span data-i18n="stExtras">Extras</span></button>
+      </div>
+
+      <section class="step-panel" id="step-structure">
+        <label class="field"><span data-i18n="fWall">Wall panel</span>
+          <select id="wall" disabled><option value="40">40 mm</option><option value="50" selected>50 mm</option><option value="60">60 mm</option><option value="100">100 mm</option></select></label>
+        <label class="field"><span data-i18n="fInsulation">Insulation core</span>
+          <select id="insulation" disabled><option value="pu" data-i18n="oPU">Polyurethane (PU)</option><option value="rockwool" data-i18n="oRock">Rock wool</option></select></label>
+        <label class="field"><span data-i18n="fFloor">Floor finish</span>
+          <select id="floor" disabled><option value="pvc" data-i18n="oPVC">Anti-slip PVC</option><option value="tiles" data-i18n="oTiles">Ceramic tiles</option></select></label>
+        <div class="field"><span><span data-i18n="fColour">Panel and door colour</span> · <output id="colour-name"></output></span>
+          <div class="swatches" role="group">
+            <button class="swatch selected" data-colour="white" style="--c:#edf0f1" aria-pressed="true" disabled></button>
+            <button class="swatch" data-colour="grey" style="--c:#bfc5c9" aria-pressed="false" disabled></button>
+            <button class="swatch" data-colour="anthracite" style="--c:#3f474d" aria-pressed="false" disabled></button>
+          </div>
+          <small data-i18n="colourNote">Standard RAL 9002. Other colours on request; screen colours are indicative.</small>
+        </div>
+      </section>
+
+      <section class="step-panel" id="step-sanitary" hidden>
+        <label class="field"><span data-i18n="fWC">WC type</span>
+          <select id="wc" disabled><option value="classic" data-i18n="oClassic">Ceramic</option><option value="inox" data-i18n="oInox">Stainless steel</option><option value="turk" data-i18n="oTurk">Squat WC</option></select></label>
+        <label class="field"><span data-i18n="fBasin">Washbasin</span>
+          <select id="basin" disabled><option value="ceramic" data-i18n="oCeramic">Ceramic</option><option value="inox" data-i18n="oInox">Stainless steel</option></select></label>
+        <label class="check"><span data-i18n="fVanity">Under-basin cabinet</span><input type="checkbox" id="vanity" disabled></label>
+        <label class="check"><span data-i18n="fAccessories">Mirror, soap dispenser, roll holder</span><input type="checkbox" id="accessories" checked disabled></label>
+      </section>
+
+      <section class="step-panel" id="step-extras" hidden>
+        <label class="field"><span data-i18n="fFan">Extractor fan</span>
+          <select id="fan" disabled><option value="100">Ø100 mm</option><option value="150">Ø150 mm</option></select></label>
+        <label class="field"><span data-i18n="fBoiler">Water heater</span>
+          <select id="boiler" disabled><option value="0" data-i18n="oNone">None</option><option value="30">30 L · 2000 W</option><option value="50">50 L · 2000 W</option></select></label>
+        <label class="field"><span data-i18n="fConvector">Convector heater</span>
+          <select id="convector" disabled><option value="0" data-i18n="oNone">None</option><option value="1000">1000 W</option><option value="2000">2000 W</option></select></label>
+        <label class="check"><span data-i18n="fExtLight">Round exterior LED light</span><input type="checkbox" id="extlight" disabled></label>
+      </section>
+
+      <div class="step-nav">
+        <button class="btn" id="step-prev" data-i18n="prev" hidden>Back</button>
+        <button class="btn" id="step-next" data-i18n="next">Next</button>
+      </div>
+
+      <details class="summary">
+        <summary data-i18n="summary">Your configuration</summary>
+        <dl id="summary-list"></dl>
+        <button class="link" id="copy" data-i18n="copy">Copy summary</button>
+        <span class="status" id="status" role="status" aria-live="polite"></span>
+      </details>
+
+      <a class="cta cta-main" id="quote-main" href="https://module-t.co.uk/contact/" target="_top" rel="noopener"><span data-i18n="quoteMain">Get a quote for this cabin</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <p class="cta-note" data-i18n="quoteNote">Your selections are copied — paste them into the message on the contact form.</p>
+    </aside>
+  </div>
+</main>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>

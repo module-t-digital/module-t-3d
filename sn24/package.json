@@ -1,0 +1,9 @@
+{
+  "name": "module-t-sn24-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SN-24 dimensional 3D prototype and product viewer",
+  "dependencies": {
+    "@google/model-viewer": "4.4.0"
+  }
+}

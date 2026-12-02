@@ -1,0 +1,18 @@
+{
+  "unit": "cm",
+  "authority": "product_owner_confirmed",
+  "confirmed_on": "2026-12-02",
+  "active_product": {
+    "reference": "SN-24",
+    "footprint_cm": [143, 143],
+    "external_height_cm": 230
+  },
+  "height_rules": [
+    {"footprint_cm": [143, 143], "external_height_cm": 230},
+    {"footprint_cm": [240, 240], "external_height_cm": 230}
+  ],
+  "larger_product_series": {
+    "description": "240 × 240 cm serisinden sonraki daha büyük ürünler",
+    "external_height_cm": 260
+  }
+}
