@@ -34,7 +34,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
+    addSmallWin:'WC window',teamPw:'Module-T team password:',teamBad:'Wrong password.',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
@@ -83,7 +83,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
+    addSmallWin:'WC penceresi',teamPw:'Module-T ekip şifresi:',teamBad:'Şifre yanlış.',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
@@ -492,8 +492,21 @@ $('quote-close').addEventListener('click',()=>$('quote-dialog').close());
 
 // ---------- Technical sheet (internal team) ----------
 // Internal mode: open the configurator once with ?internal=1 (remembered in this browser; ?internal=0 turns it off).
+// The team password is checked against its SHA-256 hash; the password itself is not in the code.
+// This keeps visitors out of the internal tools; it is not real access control (the site is static and public).
+const TEAM_HASH='b7461ee015d8c7268b60d0e01ec60d79a50fdd97a8e065e6b37a5dace5dfda45';
 let INTERNAL=false;
-{const v=new URLSearchParams(location.search).get('internal');try{if(v==='1')localStorage.setItem('mt-internal','1');if(v==='0')localStorage.removeItem('mt-internal');INTERNAL=localStorage.getItem('mt-internal')==='1';}catch{INTERNAL=v==='1';}}
+async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function initInternal(){
+  const v=new URLSearchParams(location.search).get('internal');
+  try{
+    if(v==='0')localStorage.removeItem('mt-team');
+    if(localStorage.getItem('mt-team')===TEAM_HASH)INTERNAL=true;
+    else if(v==='1'){const pw=window.prompt(T().teamPw);if(pw&&await sha256(pw.trim())===TEAM_HASH){localStorage.setItem('mt-team',TEAM_HASH);INTERNAL=true;}else if(pw)window.alert(T().teamBad);}
+  }catch{}
+  localStorage.removeItem?.('mt-internal');
+  $('sheet-open').hidden=!INTERNAL;
+}
 const pad=n=>String(n).padStart(2,'0');
 // Reference: company prefix + YYMM + running number for the month (kept per browser, editable).
 function suggestRef(company='uk'){
@@ -526,8 +539,8 @@ $('sheet-form').addEventListener('input',renderSheet);
 $('sheet-close').addEventListener('click',closeSheet);
 $('sheet-print').addEventListener('click',()=>{const f=$('sheet-form');useRef(f.ref.value);try{localStorage.setItem('mt-sheet-by',f.by.value);}catch{}
   const t=document.title;document.title=f.ref.value+'_TECHNICAL_SHEET';window.print();document.title=t;});
-$('sheet-open').addEventListener('click',openSheet);
-$('sheet-open').hidden=!INTERNAL;
+$('sheet-open').addEventListener('click',()=>{if(INTERNAL)openSheet();});
+$('sheet-open').hidden=true;
 
 // ---------- Wiring ----------
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;applyLang();}));
@@ -573,4 +586,5 @@ try{
 }catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;$('err-detail').textContent=String(err&&err.message||err).slice(0,300);applyLang();}
 if(startPlan)applyPlan(startPlan);
 setStep(0,{look:false});
+initInternal();
 HIST.length=0;CUR=START=snap();renderHistory();
