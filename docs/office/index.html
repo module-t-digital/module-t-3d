@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=6">
+<link rel="stylesheet" href="./assets/style.css?v=7">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -38,6 +38,7 @@
   <div class="layout">
     <section class="viewer-card" id="viewer-card" aria-label="3D configurator">
       <div class="viewer-tabs">
+        <img class="vt-logo" src="./assets/module-t-logo.png" alt="Module-T" width="720" height="145">
         <div class="readout" id="readout"></div>
         <div class="tab-tools">
           <button class="icon" id="fullscreen" data-i18n-label="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
@@ -54,6 +55,7 @@
           <button data-wall="left" data-i18n="wLeft">Left</button>
         </div>
         <div class="pack-label" id="pack-label" hidden></div>
+        <img class="stage-mark" src="./assets/module-t-logo.png" alt="" aria-hidden="true" width="720" height="145">
         <p class="hint" id="hint">Drag to rotate · tap a wall to select it</p>
         <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
         <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p><code id="err-detail"></code></div>

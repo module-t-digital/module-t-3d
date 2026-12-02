@@ -36,4 +36,5 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 
 ## Kullanıcı tercihleri
 - Türkçe, kısa ve net cevap. Değişiklikleri test edip GitHub'a yükle; kullanıcı 2 Aralık'ta main'e gönderilmesini açıkça onayladı. Yeni repo açamazsın.
+- Logo (2 Aralık): `docs/office/assets/module-t-logo.png` (kullanıcının gönderdiği Global.pdf'ten, şeffaf). Görüntü kartının beyaz üst barında tam renkli; 3D sahnenin sağ alt köşesinde (mobilde sağ üst) %35 saydam filigran. Zemine konmadı (gri zemin, kural).
 - Logo kuralı: orijinal renkli Module-T logosu yalnızca kendisi beyaz olan zeminde; beyaz/ters logo veya renkli zemin üstüne beyaz kutu yok.

@@ -259,3 +259,7 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 .stage[data-mode=interior] .canvas-host canvas{touch-action:none}
 .sel-len{flex-basis:100%;background:#fff}
 .sel-len output{min-width:56px}
+/* Module-T logo: full colour on the white bar, translucent mark in the scene corner (never on a coloured ground). */
+.vt-logo{height:26px;width:auto;align-self:center;flex:none}
+.stage-mark{position:absolute;right:16px;bottom:16px;z-index:3;width:150px;height:auto;opacity:.35;pointer-events:none;user-select:none;-webkit-user-drag:none}
+@media (max-width:640px){.vt-logo{height:20px}.stage-mark{top:12px;right:12px;bottom:auto;width:104px}}
