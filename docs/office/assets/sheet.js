@@ -5,7 +5,7 @@
 // Builds A4 pages from the current configuration: plan + front view, elevations, project specification,
 // 3D views and the general specification. Printed to PDF with the browser (one page per sheet).
 
-import {FURN,WET,itemRect} from './plans.js?v=3';
+import {FURN,WET,itemRect} from './plans.js?v=4';
 
 // ---------- Company data (one entry per Module-T company; only UK is used for now) ----------
 export const COMPANIES = {
@@ -98,6 +98,8 @@ function furnitureSymbol(t,w,d){
     case 'basin':return R(-hw,-hd,w,d,'f',8)+`<ellipse cx="0" cy="2" rx="${hw-8}" ry="${hd-9}" class="l"/>`;
     case 'shower':return R(-hw,-hd,w,d)+`<path d="M${-hw} ${-hd}L${hw} ${hd}M${hw} ${-hd}L${-hw} ${hd}" class="l"/>`;
     case 'acin':return R(-hw,-hd,w,d,'dash');
+    case 'socket':return `<path d="M-9 ${-hd}A9 9 0 0 0 9 ${-hd}Z" class="el"/><line x1="-9" y1="${-hd+12}" x2="9" y2="${-hd+12}" class="elx"/>`;
+    case 'light':return R(-hw,-hd,w,d,'lt')+`<path d="M${-hw} ${-hd}L${hw} ${hd}M${hw} ${-hd}L${-hw} ${hd}" class="elx"/>`;
   }
   return R(-hw,-hd,w,d);
 }
@@ -107,8 +109,8 @@ export function planSvg(S,SIZES,ITEMS){
   // walls: outer band
   o.push(`<path d="M0 0H${L}V${D}H0Z M${T} ${T}V${D-T}H${L-T}V${T}Z" class="wall"/>`);
   for(const [x,y] of [[0,0],[L-P,0],[0,D-P],[L-P,D-P]])o.push(`<rect x="${x}" y="${y}" width="${P}" height="${P}" class="post"/>`);
-  // furniture under walls and labels
-  for(const it of S.furn){
+  // furniture under walls and labels (ceiling lights are drawn last, over the furniture)
+  for(const it of [...S.furn].sort((a,b)=>(FURN[a.t]?.ceil?1:0)-(FURN[b.t]?.ceil?1:0))){
     const sp=FURN[it.t];if(!sp)continue;const w=it.w||sp.w,d=it.d||sp.d;
     o.push(`<g transform="translate(${it.x} ${it.y}) rotate(${-(it.r||0)})">${furnitureSymbol(it.t,w,d)}</g>`);
   }
@@ -206,7 +208,7 @@ export function projectSpec(S,COLOURS){
   if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${panel.ral}, polyurethane insulation, 845 × 1,960 mm; stainless steel handle and lock, 3 keys per door.`]);
   if(S.parts.length)b.push(['Interior partitions',`${plural(S.parts.length,'partition wall','partition walls')}, 50 mm sandwich panel${doorsIn?`, with ${plural(doorsIn,'interior door','interior doors')} 840 × 1,960 mm`:''}.`]);
   b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm${wet?'; floor drain in sanitary areas':''}.`]);
-  const el=[`1 × CE distribution board per module`,`${plural(S.sockets,'socket','sockets')}`,`${S.lights} × LED light fitting 2 × 36 W`,
+  const el=[`1 × CE distribution board per module`,`${plural(fc('socket'),'double socket','double sockets')} (positions on the plan)`,`${fc('light')} × LED light fitting 2 × 36 W (positions on the plan)`,
     `${plural(cnt('door'),'exterior round light','exterior round lights')} 15 W above the entrance door${cnt('door')>1?'s':''}`];
   if(fc('acin')||cnt('ac'))el.push(`air conditioning: ${fc('acin')} indoor unit${fc('acin')===1?'':'s'}, ${cnt('ac')} outdoor unit${cnt('ac')===1?'':'s'}`);
   b.push(['Electrical installation and lighting',el]);
@@ -243,7 +245,7 @@ export function sheetHtml(d){
   // 1. Plan + front view
   page(`<div class="sh-title"><h1>${esc(model)}${S.edited?' <small>(modified)</small>':''}</h1><p>${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(S.size.height*100)} cm · ${area} m² · ${S.delivery==='flatpack'?'Flatpack':'Monoblock'}</p></div>
     ${meta?`<dl class="sh-meta">${meta}</dl>`:''}
-    <figure class="sh-fig"><figcaption>PLAN</figcaption>${planSvg(S,d.SIZES,d.ITEMS)}</figure>
+    <figure class="sh-fig"><figcaption>PLAN</figcaption>${planSvg(S,d.SIZES,d.ITEMS)}<p class="sh-legend"><span class="lg lt"></span> LED light fitting 2 × 36 W <span class="lg so"></span> double socket <span class="lg dr"></span> door swing</p></figure>
     <figure class="sh-fig"><figcaption>FRONT VIEW</figcaption>${elevationSvg(S,d.ITEMS,'front')}</figure>`);
   // 2. Other elevations
   page(`<div class="sh-elev">${['back','left','right'].map(w=>`<figure class="sh-fig"><figcaption>${{back:'REAR VIEW',left:'LEFT VIEW',right:'RIGHT VIEW'}[w]}</figcaption>${elevationSvg(S,d.ITEMS,w)}</figure>`).join('')}</div>

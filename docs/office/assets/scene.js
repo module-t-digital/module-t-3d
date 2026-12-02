@@ -7,7 +7,7 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {CSS2DRenderer,CSS2DObject} from './vendor/CSS2DRenderer.js';
 import {ITEMS} from './config.js';
-import {FURN} from './plans.js?v=3';
+import {FURN} from './plans.js?v=4';
 
 const POST=0.16,BASE=0.22,TOP=0.22,INSET=0.035,PANEL_T=0.06,RIB=0.25;
 
@@ -60,6 +60,7 @@ export class ContainerScene{
       screen:new THREE.MeshStandardMaterial({color:0x15191c,roughness:.3,metalness:.3}),
       part:new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.75}),
       idoor:new THREE.MeshStandardMaterial({color:0xf7f7f5,roughness:.45}),
+      lamp:new THREE.MeshBasicMaterial({color:0xfff3c4,transparent:true,opacity:.9}),lightFrame:new THREE.MeshStandardMaterial({color:0xd5d8da,roughness:.4,metalness:.3}),
       selOk:new THREE.MeshBasicMaterial({color:0x2e9a52,transparent:true,opacity:.2,depthWrite:false}),
       selBad:new THREE.MeshBasicMaterial({color:0xd0273e,transparent:true,opacity:.3,depthWrite:false}),
       lineOk:new THREE.LineBasicMaterial({color:0x2e9a52}),lineBad:new THREE.LineBasicMaterial({color:0xd0273e}),
@@ -279,7 +280,7 @@ export class ContainerScene{
       const w=(it.w||spec.w)/100,d=(it.d||spec.d)/100,[x,z]=this.pw(it.x,it.y);
       const g=new THREE.Group();g.position.set(x,y0,z);g.rotation.y=THREE.MathUtils.degToRad(it.r||0);g.userData={kind:'item',id:it.id};this.room.add(g);
       this.layer=g;this.furniture(it.t,w,d);this.layer=this.group;
-      g.traverse(o=>{if(o.isMesh){o.userData={kind:'item',id:it.id};this.roomPick.push(o);}});
+      g.traverse(o=>{if(o.isMesh){o.userData={kind:'item',id:it.id};this.roomPick.push(o);if(spec.ceil||spec.elec)o.castShadow=false;}});
       this.addMark(g,new THREE.BoxGeometry(w+.06,.03,d+.06),[0,.015,0],0,I.sel===it.id);
     }
   }
@@ -336,6 +337,11 @@ export class ContainerScene{
       b(w,.08,d,M.ceramic,0,.04,0);
       const glass=this.mat.glass;b(w,1.9,.01,glass,0,1.03,d/2-.005);b(.01,1.9,d,glass,w/2-.005,1.03,0);
       const head=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.02,16),M.metal);head.position.set(-w/4,1.95,-d/2+.12);this.layer.add(head);
+    }else if(t==='socket'){ // double socket on the wall, 30 cm above the floor
+      b(.17,.1,.012,M.screen,0,.3,-d/2+.006);b(.15,.08,.02,M.ceramic,0,.3,-d/2+.016);
+      for(const sx of [-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.01,12),M.cab);h.rotation.x=Math.PI/2;h.position.set(sx*.038,.3,-d/2+.027);this.layer.add(h);}
+    }else if(t==='light'){ // LED fitting under the ceiling
+      const y=this.dims.H-TOP-(BASE+.02)-.03;b(w,.035,d,M.lightFrame,0,y,0);b(w-.04,.01,d-.06,M.lamp,0,y-.022,0);b(w-.04,.004,d-.06,M.lamp,0,y+.019,0);
     }else if(t==='acin'){
       b(w,.29,.2,M.ceramic,0,2.02,-d/2+.1);b(w-.08,.02,.03,M.cab,0,1.9,-d/2+.19);
     }

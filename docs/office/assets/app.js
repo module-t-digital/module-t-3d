@@ -1,8 +1,8 @@
 // © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
-import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=3';
-import {sheetHtml,COMPANIES} from './sheet.js?v=3';
+import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
+import {sheetHtml,COMPANIES} from './sheet.js?v=4';
 
 const STR={
   en:{
@@ -50,7 +50,7 @@ const STR={
     wetMono:'Monoblock: plumbing and electrics are installed at the factory.',
     edited:'modified',innerDoor:'interior door',innerDoors:'interior doors',
     f:{desk:'Desk',chair:'Office chair',visitor:'Visitor chair',cabinet:'Side cabinet',sofa:'Sofa',ctable:'Coffee table',mtable:'Meeting table',
-      acin:'AC indoor unit',kitchen:'Kitchenette',wc:'WC',basin:'Washbasin',shower:'Shower tray',wall:'Partition wall'},
+      acin:'AC indoor unit',kitchen:'Kitchenette',wc:'WC',basin:'Washbasin',shower:'Shower tray',wall:'Partition wall',socket:'Double socket',light:'LED light fitting 2×36 W'},
     fl:{desk:['desk','desks'],chair:['office chair','office chairs'],visitor:['visitor chair','visitor chairs'],cabinet:['side cabinet','side cabinets'],
       sofa:['sofa','sofas'],ctable:['coffee table','coffee tables'],mtable:['meeting table','meeting tables'],acin:['AC indoor unit','AC indoor units'],
       kitchen:['kitchenette','kitchenettes'],wc:['WC','WCs'],basin:['washbasin','washbasins'],shower:['shower tray','shower trays'],wall:['partition wall','partition walls']}},
@@ -99,7 +99,7 @@ const STR={
     wetMono:'Monoblok: sıhhi tesisat ve elektrik fabrikada yapılır.',
     edited:'düzenlendi',innerDoor:'iç kapı',innerDoors:'iç kapı',
     f:{desk:'Çalışma masası',chair:'Ofis koltuğu',visitor:'Misafir sandalyesi',cabinet:'Yan dolap',sofa:'Kanepe',ctable:'Sehpa',mtable:'Toplantı masası',
-      acin:'Klima iç ünitesi',kitchen:'Mutfak tezgâhı',wc:'Klozet',basin:'Lavabo',shower:'Duş teknesi',wall:'Bölme duvarı'},
+      acin:'Klima iç ünitesi',kitchen:'Mutfak tezgâhı',wc:'Klozet',basin:'Lavabo',shower:'Duş teknesi',wall:'Bölme duvarı',socket:'İkili priz',light:'LED armatür 2×36 W'},
     fl:{desk:['masa','masa'],chair:['ofis koltuğu','ofis koltuğu'],visitor:['misafir sandalyesi','misafir sandalyesi'],cabinet:['yan dolap','yan dolap'],
       sofa:['kanepe','kanepe'],ctable:['sehpa','sehpa'],mtable:['toplantı masası','toplantı masası'],acin:['klima iç ünitesi','klima iç ünitesi'],
       kitchen:['mutfak tezgâhı','mutfak tezgâhı'],wc:['klozet','klozet'],basin:['lavabo','lavabo'],shower:['duş teknesi','duş teknesi'],wall:['bölme duvarı','bölme duvarı']}}
@@ -109,7 +109,7 @@ const $=id=>document.getElementById(id);
 const INT=3,OPEN=4,SUM=5;
 const LIGHTS={'3000':1,'6000':2,'10000':3};
 const S={lang:'en',delivery:null,packed:false,size:SIZES[1],frame:'white',panel:'white',items:[],wall:'front',step:0,dims:true,
-  plan:null,edited:false,furn:[],parts:[],sel:null,sockets:2,lights:2,openEdited:false,kept:false};
+  plan:null,edited:false,furn:[],parts:[],sel:null,openEdited:false,kept:false};
 let scene=null,nextId=1;
 const T=()=>STR[S.lang];
 function fmt(v,d=2){const s=v.toFixed(d).replace(/\.?0+$/,'');return S.lang==='tr'?s.replace('.',','):s;}
@@ -129,7 +129,7 @@ function openingBlocked(wall,type,u){
   if(!ITEMS[type].opening||(!S.furn.length&&!S.parts.length))return false;
   const z=openingZones([{wall,type,u}],ITEMS,LC(),DC())[0];if(!z)return false;
   if(S.parts.some(p=>hits(z.rect,wallRect(p))))return true;
-  return type==='door'&&S.furn.some(i=>!FURN[i.t].wall&&hits(z.rect,itemRect(i)));
+  return type==='door'&&S.furn.some(i=>layer(i.t)==='floor'&&hits(z.rect,itemRect(i)));
 }
 function freeSpot(wall,type){
   const w=ITEMS[type].width,[a,b]=span(wall);
@@ -144,7 +144,17 @@ function nearestFit(wall,type,u){for(let k=0;k<=80;k++)for(const s of k?[1,-1]:[
 // ---------- Interior ----------
 const LC=()=>Math.round(S.size.length*100),DC=()=>Math.round(S.size.depth*100),MARGIN=10;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resetInterior(){S.openEdited=false;S.kept=false;S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;S.sockets=2;S.lights=LIGHTS[S.size.id]||2;}
+function resetInterior(){S.openEdited=false;S.kept=false;S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;autoElectrics(2,LIGHTS[S.size.id]||2);}
+const nEl=t=>S.furn.filter(i=>i.t===t).length;
+// Sockets and LED lights are real items: placed automatically (lights spread along the cabin, sockets on the walls
+// near the desks) and then moved like furniture.
+function placeNear(t,tx,ty){const it=freeItemSpot({id:nextId++,t,x:tx,y:ty,r:0},tx,ty);if(it)S.furn.push(it);return it;}
+function autoElectrics(nSock,nLight){
+  const L=LC(),D=DC();
+  for(let i=0;i<nLight;i++)placeNear('light',Math.round(L*(i+.5)/nLight),Math.round(D/2));
+  const desks=S.furn.filter(i=>i.t==='desk');
+  for(let i=0;i<nSock;i++){const d=desks[i];placeNear('socket',d?d.x:Math.round(L*(i+.5)/nSock),d?Math.max(0,d.y-60):0);}
+}
 const markEdited=()=>{if(S.plan)S.edited=true;};
 function footprint(it){const sp=FURN[it.t],w=it.w||sp.w,d=it.d||sp.d;return (it.r||0)%180?[d,w]:[w,d];}
 function clampItem(it){
@@ -169,7 +179,7 @@ function applyPlan(p){
   S.parts=p.walls.map(w=>clampWall({id:nextId++,a:[...w.a],b:[...w.b],door:w.door?{...w.door}:null}));
   if(!keep)planOpenings(p);S.kept=keep;
   S.plan=p.id;S.edited=false;S.sel=null;
-  S.sockets=Math.max(2,2*S.furn.filter(i=>i.t==='desk').length);S.lights=LIGHTS[S.size.id]||2;
+  autoElectrics(Math.max(2,S.furn.filter(i=>i.t==='desk').length),LIGHTS[S.size.id]||2);
   $('plan-status').textContent=(keep?t.planKept:t.planApplied).replace('{id}',p.id);rebuild();say(p.id);
 }
 function chooseEmpty(){resetInterior();$('plan-status').textContent='';$('int-status').textContent='';rebuild();}
@@ -188,10 +198,10 @@ function blockReason(o,ignore){
   const zones=openingZones(S.items,ITEMS,LC(),DC()),walls=S.parts.filter(w=>w.id!==ignore);
   if(o.a){
     const r=wallRect(o);
-    if(S.furn.some(i=>hits(r,itemRect(i))))return 'furn';
+    if(S.furn.some(i=>layer(i.t)!=='wall'&&hits(r,itemRect(i))))return 'furn';
     for(const z of zones)if(hits(r,z.rect))return z.kind;
     if(innerDoorZones(walls).some(z=>hits(r,z.rect)))return 'idoor';
-    if(innerDoorZones([o]).some(z=>S.furn.some(i=>!FURN[i.t].wall&&hits(z.rect,itemRect(i)))))return 'idoor';
+    if(innerDoorZones([o]).some(z=>S.furn.some(i=>layer(i.t)==='floor'&&hits(z.rect,itemRect(i)))))return 'idoor';
     return null;
   }
   const r=itemRect(o),lay=layer(o.t);
@@ -212,10 +222,10 @@ function canMove(kind,id,dx,dy){
   const why=out?'out':blockReason(m,id);showReason(why);return !why;
 }
 // Free spot nearest to the middle of the cabin, on a 10 cm grid.
-function freeItemSpot(it){
-  const L=LC(),D=DC(),c=[];
+function freeItemSpot(it,tx,ty){
+  const L=LC(),D=DC(),c=[];tx=tx??L/2;ty=ty??D/2;
   for(let x=MARGIN;x<=L-MARGIN;x+=10)for(let y=MARGIN;y<=D-MARGIN;y+=10)c.push([x,y]);
-  c.sort((p,q)=>Math.hypot(p[0]-L/2,p[1]-D/2)-Math.hypot(q[0]-L/2,q[1]-D/2));
+  c.sort((p,q)=>Math.hypot(p[0]-tx,p[1]-ty)-Math.hypot(q[0]-tx,q[1]-ty));
   for(const r of FURN[it.t].wall?[0]:[0,90])for(const [x,y] of c){const o=clampItem({...it,x,y,r});if(!blocked(o,it.id))return o;}
 }
 const findRoom=id=>S.furn.find(i=>i.id===id)||S.parts.find(w=>w.id===id);
@@ -283,7 +293,7 @@ function planSvg(p){
   const L=Math.round((SIZES.find(s=>s.id===p.size)||S.size).length*100),D=240,o=[];
   o.push(`<rect x="0" y="0" width="${L}" height="${D}" class="pl-out"/>`);
   for(const w of p.walls)o.push(`<line x1="${w.a[0]}" y1="${w.a[1]}" x2="${w.b[0]}" y2="${w.b[1]}" class="pl-wall"/>`);
-  for(const it of p.items){const sp=FURN[it.t];if(!sp||sp.wall)continue;const [fw,fd]=footprint(it);
+  for(const it of p.items){const sp=FURN[it.t];if(!sp||sp.wall||sp.ceil)continue;const [fw,fd]=footprint(it);
     o.push(`<rect x="${it.x-fw/2}" y="${it.y-fd/2}" width="${fw}" height="${fd}" class="${WET.has(it.t)?'pl-wet':'pl-f'}"/>`);}
   for(const [wall,type,u] of p.openings){
     const w=ITEMS[type].width*100,c=u*100,cls=type==='door'?'pl-door':'pl-win';
@@ -313,7 +323,7 @@ function renderInterior(){
     if(isWall)$('sel-door').textContent=sel.door?t.removeDoorIn:t.addDoorIn;
   }
   $('plan-openings').hidden=!(S.plan&&S.kept);$('plan-openings').textContent=t.planOpenings;
-  $('n-sockets').textContent=S.sockets;$('n-lights').textContent=S.lights;
+  $('n-sockets').textContent=nEl('socket');$('n-lights').textContent=nEl('light');
   const wet=S.furn.some(i=>WET.has(i.t)),note=$('wet-note');
   note.hidden=!wet||!S.delivery;note.textContent=S.delivery==='flatpack'?t.wetFlat:t.wetMono;
   for(const b of document.querySelectorAll('[data-furn]'))b.querySelector('span').textContent=t.f[b.dataset.furn];
@@ -323,11 +333,11 @@ function renderInterior(){
 // ---------- Undo history ----------
 // Every change to the configuration (not the view, step or language) is recorded; undo restores the previous one.
 const HIST=[];let CUR=null,START=null;
-const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.items,pl:S.plan,e:S.edited,fu:S.furn,pa:S.parts,so:S.sockets,li:S.lights,oe:S.openEdited,k:S.kept});
+const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.items,pl:S.plan,e:S.edited,fu:S.furn,pa:S.parts,oe:S.openEdited,k:S.kept});
 function record(){const s=snap();if(CUR!==null&&s!==CUR){HIST.push(CUR);if(HIST.length>200)HIST.shift();}CUR=s;}
 function restore(json){
   const o=JSON.parse(json);
-  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,sockets:o.so,lights:o.li,openEdited:o.oe,kept:o.k,sel:null});
+  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,openEdited:o.oe,kept:o.k,sel:null});
   CUR=json;$('plan-status').textContent='';$('int-status').textContent='';$('add-status').textContent='';
   if(S.packed&&S.delivery!=='flatpack')setPacked(false);
   if(!S.delivery&&S.step>0)setStep(0);else rebuild();
@@ -404,10 +414,10 @@ function summaryRows(){
     rows.push([`${t.walls[w]}`,parts.length?parts.join(', '):r.none]);
   }
   rows.push([r.layout,S.plan?`${S.plan}${S.edited?` (${t.edited})`:''}`:(S.furn.length||S.parts.length?r.custom:r.none)]);
-  const fc={};for(const i of S.furn)fc[i.t]=(fc[i.t]||0)+1;
+  const fc={};for(const i of S.furn)if(!FURN[i.t].elec)fc[i.t]=(fc[i.t]||0)+1;
   rows.push([r.furniture,Object.keys(fc).length?Object.entries(fc).map(([k,n])=>`${n} ${t.fl[k][n>1?1:0]}`).join(', '):r.none]);
   if(S.parts.length){const dn=S.parts.filter(w=>w.door).length;rows.push([r.walls,`${S.parts.length} ${t.fl.wall[S.parts.length>1?1:0]}${dn?`, ${dn} ${dn>1?t.innerDoors:t.innerDoor}`:''}`]);}
-  rows.push([r.electric,`${S.sockets} ${t.sockets.toLowerCase()}, ${S.lights} ${t.lights}`]);
+  rows.push([r.electric,`${nEl('socket')} ${t.sockets.toLowerCase()}, ${nEl('light')} ${t.lights}`]);
   return rows;
 }
 function renderSummary(){
@@ -480,7 +490,7 @@ $('quote-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,t=T();
   if(!f.checkValidity()||!f.consent.checked){$('form-status').textContent=t.required;$('form-status').className='status warn';return;}
   const data=Object.fromEntries(new FormData(f));delete data.consent;
-  const payload={...data,configuration:summaryText(),items:S.items.map(({wall,type,u})=>({wall,type,code:ITEMS[type].code,u})),size:S.size.ref,plan:S.plan,planEdited:S.edited,interior:S.furn.map(({t,x,y,r})=>({t,x,y,r})),partitions:S.parts.map(({a,b,door})=>({a,b,door})),sockets:S.sockets,lights:S.lights,lang:S.lang,page:location.href};
+  const payload={...data,configuration:summaryText(),items:S.items.map(({wall,type,u})=>({wall,type,code:ITEMS[type].code,u})),size:S.size.ref,plan:S.plan,planEdited:S.edited,interior:S.furn.map(({t,x,y,r})=>({t,x,y,r})),partitions:S.parts.map(({a,b,door})=>({a,b,door})),sockets:nEl('socket'),lights:nEl('light'),lang:S.lang,page:location.href};
   $('form-submit').disabled=true;
   try{
     await fetch(QUOTE_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
@@ -555,8 +565,12 @@ $('t-3d').addEventListener('click',()=>scene?.look(35,18));
 $('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
 $('add-wall').addEventListener('click',addWall);$('undo').addEventListener('click',undo);$('undo-all').addEventListener('click',undoAll);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
-for(const [id,key,d] of [['sockets-m','sockets',-1],['sockets-p','sockets',1],['lights-m','lights',-1],['lights-p','lights',1]])
-  $(id).addEventListener('click',()=>{S[key]=clamp(S[key]+d,0,20);markEdited();rebuild();});
+// +/- add a socket or light at the nearest free place, or remove the last one added.
+for(const [id,t,d] of [['sockets-m','socket',-1],['sockets-p','socket',1],['lights-m','light',-1],['lights-p','light',1]])
+  $(id).addEventListener('click',()=>{
+    if(d>0){addFurn(t);return;}
+    const last=[...S.furn].reverse().find(i=>i.t===t);if(!last)return;S.furn=S.furn.filter(i=>i!==last);if(S.sel===last.id)S.sel=null;markEdited();rebuild();
+  });
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();undo();return;}
   if(S.step!==INT||S.sel==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -575,7 +589,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=13');
+  const {ContainerScene}=await import('./scene.js?v=14');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

@@ -343,3 +343,8 @@ body.sheet-open{overflow:hidden}
   .sh-page:last-child{page-break-after:auto;break-after:auto}
   .app{display:none}
 }
+.plan-svg .el{fill:#fff;stroke:#c0392b;stroke-width:1.4}.plan-svg .elx{stroke:#c0392b;stroke-width:1}.plan-svg .lt{fill:#fff7dc;stroke:#c0392b;stroke-width:1.2}
+.sh-legend{margin:0;font-size:7.5pt;color:#666;display:flex;align-items:center;gap:2mm;flex-wrap:wrap}
+.sh-legend .lg{display:inline-block;width:6mm;height:2.2mm;border:.3mm solid #c0392b;background:#fff7dc;margin-left:3mm}
+.sh-legend .lg.so{width:2.4mm;height:1.4mm;border-radius:0 0 2mm 2mm;background:#fff}.sh-legend .lg.dr{width:5mm;height:0;border:0;border-top:.3mm dashed #c0392b;background:none}
+.plan-svg .area{paint-order:stroke;stroke:#fff;stroke-width:5;stroke-linejoin:round}.plan-svg .lt{fill-opacity:.75}

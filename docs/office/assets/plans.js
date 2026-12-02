@@ -19,6 +19,8 @@ export const FURN = {
   ctable:  {w:100, d:50,  group:'furniture'},
   mtable:  {w:200, d:90,  group:'furniture'},
   acin:    {w:85,  d:25,  group:'services', wall:true},
+  socket:  {w:16,  d:6,   group:'services', wall:true, elec:true},
+  light:   {w:120, d:22,  group:'services', ceil:true, elec:true},
   kitchen: {w:100, d:60,  group:'sanitary'},
   wc:      {w:40,  d:65,  group:'sanitary'},
   basin:   {w:50,  d:40,  group:'sanitary'},
@@ -129,8 +131,8 @@ export function wallRect(w){
 }
 // True if the rectangles overlap by more than `tol` cm in both directions (touching is allowed).
 export const hits=(a,b,tol=1)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>tol&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>tol;
-// Wall-mounted units hang above the furniture: they only collide with partitions and with each other.
-export const layer=t=>FURN[t].wall?'wall':'floor';
+// Wall-mounted units and ceiling lights are above the furniture: they only collide with partitions and with their own kind.
+export const layer=t=>FURN[t].wall?'wall':FURN[t].ceil?'ceil':'floor';
 
 // ---------- Keep doors and windows clear ----------
 // Free passage kept in front of an exterior door, on each side of an interior door, and a strip at a window.
