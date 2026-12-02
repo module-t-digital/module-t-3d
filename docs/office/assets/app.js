@@ -38,9 +38,9 @@ const STR={
     noSpace:'There is no free space for this item. Move or remove something first.',noRotate:'There is no room to rotate it here. Move it first.',
     noWallSpace:'There is no free line across the cabin for a partition. Move some furniture first.',
     planNote:'Layouts are taken from the Module-T catalogue plans; positions are approximate.',
-    intEdit:'Edit',intHint:'Drag furniture and partitions to move them. Tap an item to rotate or remove it.',
+    intEdit:'Edit',intHint:'Drag furniture and partitions to move them. Tap an item to rotate or remove it; drag the ↔ handles on a partition to change its length.',
     grpFurniture:'Furniture',grpSanitary:'Sanitary and kitchen',grpServices:'Partitions and services',
-    addWall:'Partition wall',rotate:'Rotate',addDoorIn:'Add door',removeDoorIn:'Remove door',
+    addWall:'Partition wall',length:'Length',noResize:'The partition cannot be that long or short here (it would hit something, leave the cabin, or be too short for its door).',rotate:'Rotate',addDoorIn:'Add door',removeDoorIn:'Remove door',
     sockets:'Sockets',lights:'LED lights',
     wetFlat:'Flatpack: connection points are prepared at the factory; you make the plumbing and electrical connections on site.',
     wetMono:'Monoblock: plumbing and electrics are installed at the factory.',
@@ -86,9 +86,9 @@ const STR={
     noSpace:'Bu eşya için boş yer yok. Önce bir şeyi taşı veya kaldır.',noRotate:'Burada döndürmeye yer yok. Önce biraz taşı.',
     noWallSpace:'Bölme duvarı için boş bir hat yok. Önce bazı eşyaları taşı.',
     planNote:'Yerleşimler Module-T kataloğundaki planlardan alınmıştır; konumlar yaklaşıktır.',
-    intEdit:'Düzenle',intHint:'Mobilya ve bölme duvarlarını sürükleyerek taşı. Döndürmek veya kaldırmak için öğeye dokun.',
+    intEdit:'Düzenle',intHint:'Mobilya ve bölme duvarlarını sürükleyerek taşı. Döndürmek veya kaldırmak için öğeye dokun; bölmenin uçlarındaki ↔ tutamaçlarıyla uzunluğunu değiştir.',
     grpFurniture:'Mobilya',grpSanitary:'Islak hacim ve mutfak',grpServices:'Bölme ve tesisat',
-    addWall:'Bölme duvarı',rotate:'Döndür',addDoorIn:'Kapı ekle',removeDoorIn:'Kapıyı kaldır',
+    addWall:'Bölme duvarı',length:'Uzunluk',noResize:'Bölme bu kadar uzatılamaz ya da kısaltılamaz (bir şeye çarpıyor, konteynerden taşıyor veya kapısına göre çok kısa kalıyor).',rotate:'Döndür',addDoorIn:'Kapı ekle',removeDoorIn:'Kapıyı kaldır',
     sockets:'Priz',lights:'LED aydınlatma',
     wetFlat:'Flatpack: bağlantı noktaları fabrikada açılır; sıhhi tesisat ve elektrik bağlantılarını sahada sen yaparsın.',
     wetMono:'Monoblok: sıhhi tesisat ve elektrik fabrikada yapılır.',
@@ -211,6 +211,28 @@ function rotateSel(){
   Object.assign(o,best);$('int-status').textContent='';markEdited();rebuild();
 }
 function deleteSel(){const id=S.sel;if(id==null)return;S.furn=S.furn.filter(i=>i.id!==id);S.parts=S.parts.filter(w=>w.id!==id);S.sel=null;markEdited();rebuild();}
+// Lengthen (dl > 0) or shorten a partition at one end. The far end and the door stay where they are.
+const wallLen=w=>Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);
+function resized(w,end,dl){
+  const len=wallLen(w),ux=(w.b[0]-w.a[0])/len,uy=(w.b[1]-w.a[1])/len,n={...w,a:[...w.a],b:[...w.b],door:w.door?{...w.door}:null};
+  if(end==='a'){n.a=[Math.round(w.a[0]-ux*dl),Math.round(w.a[1]-uy*dl)];if(n.door)n.door.at+=dl;}else n.b=[Math.round(w.b[0]+ux*dl),Math.round(w.b[1]+uy*dl)];
+  const nl=wallLen(n),L=LC(),D=DC();
+  if(nl<40||[n.a,n.b].some(([x,y])=>x<0||y<0||x>L||y>D))return null;
+  if(n.door){if(nl<n.door.w+10)return null;n.door.at=Math.round(clamp(n.door.at,5+n.door.w/2,nl-5-n.door.w/2));} // the door slides along if needed
+  return blocked(n,w.id)?null:n;
+}
+function canResize(id,end,dl){const w=S.parts.find(p=>p.id===id);return !!w&&!!resized(w,end,dl);}
+function resizeWall(id,end,dl){
+  const w=S.parts.find(p=>p.id===id),n=w&&resized(w,end,dl);
+  if(!n){if(w){$('int-status').textContent=T().noResize;say(T().noResize);}rebuild();return;}
+  Object.assign(w,n);$('int-status').textContent='';S.sel=id;markEdited();rebuild();
+}
+// The +/- buttons change the free end (the one not touching an outer wall).
+function stepWall(dl){
+  const w=S.parts.find(p=>p.id===S.sel);if(!w)return;
+  const atEdge=([x,y])=>x<=0||y<=0||x>=LC()||y>=DC();
+  resizeWall(w.id,atEdge(w.b)&&!atEdge(w.a)?'a':'b',dl);
+}
 function toggleInnerDoor(){
   const w=S.parts.find(p=>p.id===S.sel);if(!w)return;
   const len=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);
@@ -246,7 +268,8 @@ function renderInterior(){
   const sel=S.sel!=null?findRoom(S.sel):null,bar=$('sel-bar');bar.hidden=!sel;
   if(sel){
     const isWall=!!sel.a;$('sel-name').textContent=isWall?t.f.wall:t.f[sel.t];
-    $('sel-rot').hidden=isWall||!!FURN[sel.t].wall;$('sel-door').hidden=!isWall;
+    $('sel-rot').hidden=isWall||!!FURN[sel.t].wall;$('sel-door').hidden=!isWall;$('sel-len').hidden=!isWall;
+    if(isWall)$('n-len').textContent=`${Math.round(wallLen(sel))} cm`;
     if(isWall)$('sel-door').textContent=sel.door?t.removeDoorIn:t.addDoorIn;
   }
   $('plan-openings').hidden=!(S.plan&&S.kept);$('plan-openings').textContent=t.planOpenings;
@@ -420,7 +443,7 @@ $('t-dims').addEventListener('click',()=>{S.dims=!S.dims;$('t-dims').setAttribut
 $('t-3d').addEventListener('click',()=>scene?.look(35,18));
 $('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
-$('add-wall').addEventListener('click',addWall);$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
+$('add-wall').addEventListener('click',addWall);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
 for(const [id,key,d] of [['sockets-m','sockets',-1],['sockets-p','sockets',1],['lights-m','lights',-1],['lights-p','lights',1]])
   $(id).addEventListener('click',()=>{S[key]=clamp(S[key]+d,0,20);markEdited();rebuild();});
 document.addEventListener('keydown',e=>{
@@ -440,12 +463,12 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=7');
+  const {ContainerScene}=await import('./scene.js?v=8');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};
   scene.onRoomMove=(kind,id,dx,dy)=>moveRoom(kind,id,dx,dy);
-  scene.canMove=canMove;
+  scene.canMove=canMove;scene.canResize=canResize;scene.onWallResize=resizeWall;
   applyLang();scene.look(80,30,{instant:true});requestAnimationFrame(()=>scene.look(35,18));
   $('loading').hidden=true;
 }catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;$('err-detail').textContent=String(err&&err.message||err).slice(0,300);applyLang();}

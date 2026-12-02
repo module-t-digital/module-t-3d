@@ -257,3 +257,5 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 .it-ico[data-type=wcwindow]{width:20px;height:14px;background:#bcd3e0}
 .stage[data-mode=interior] .walls{display:none}
 .stage[data-mode=interior] .canvas-host canvas{touch-action:none}
+.sel-len{flex-basis:100%;background:#fff}
+.sel-len output{min-width:56px}

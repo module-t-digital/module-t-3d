@@ -31,6 +31,7 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - Dışarıda kalanlar: 1170×240 (OC-A11700.2, OC-17/18/19), çift modül (OC-12..15, 26, 27), iki katlı bina. Kullanıcı 1170'i şimdilik istemedi.
 - Sitede dış boya RAL 9002 gri yazıyor; konfigüratörde ilk renk "Gri beyaz (RAL 9002)" — teyit edilebilir.
 - Çakışma yasak (kullanıcı isteği): eşya başka eşyanın veya bölmenin üstüne gelemez (plans.js itemRect/wallRect/hits). Ekleme en yakın boş yere yapılır, yer yoksa uyarı; sürüklerken eşya imleci izler, işaret yeşil (yerleşebilir) / kırmızı (çakışma veya dışarıda); kırmızıda bırakılırsa son yeşil konuma döner; döndürme ve bölme ekleme yer yoksa yapılmaz. Klima iç ünitesi yalnız bölmeler ve diğer klimalarla çakışır. Bölme–bölme çakışması kontrol edilmez (T birleşimler yüzünden).
+- Bölme uzunluğu: seçili bölmenin uçlarında ↔ tutamaçları (sürükle, yeşil/kırmızı önizleme) ve seçim çubuğunda Uzunluk −/+ (10 cm, dış duvara değmeyen ucu değiştirir). En az 40 cm; kısalırken iç kapı sığdığı sürece kayar.
 - AR yok; mobil cihazda gerçek test yapılmadı.
 
 ## Kullanıcı tercihleri

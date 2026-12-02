@@ -256,6 +256,15 @@ export class ContainerScene{
           const [fx,fz]=[ax+dir.x*(s0+s1)/2,az+dir.z*(s0+s1)/2];this.box(s1-s0,h1-h0,T+.012,this.mat.dark,[fx,(h0+h1)/2,fz],rot,g,false);}
       }else seg(0,len,y0,yc);
       {const [mx,mz]=[(ax+bx)/2,(az+bz)/2];this.addMark(g,new THREE.BoxGeometry(len+.06,yc-y0+.02,T+.06),[mx,(y0+yc)/2,mz],rot,I.sel===w.id);}
+      // Resize handles (double arrows) on both ends of the selected partition.
+      if(I.sel===w.id)for(const [end,hx,hz] of [['a',ax,az],['b',bx,bz]]){
+        const h=new THREE.Group();h.position.set(hx,yc+.07,hz);h.userData={kind:'end',id:w.id,end,dir,A:new THREE.Vector3(ax,0,az),B:new THREE.Vector3(bx,0,bz),y0,yc,rot};this.room.add(h);
+        const disc=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,.03,28),this.mat.ceramic);h.add(disc);
+        const ring=new THREE.Mesh(new THREE.TorusGeometry(.11,.012,8,32),this.mat.screen);ring.rotation.x=Math.PI/2;ring.position.y=.016;h.add(ring);
+        for(const sd of [-1,1]){const c=new THREE.Mesh(new THREE.ConeGeometry(.045,.09,16),this.mat.screen);
+          c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.clone().multiplyScalar(sd));c.position.copy(dir.clone().multiplyScalar(sd*.06)).setY(.035);h.add(c);}
+        h.traverse(o=>{if(o.isMesh){o.userData={kind:'end',id:w.id,end};o.renderOrder=3;this.roomPick.push(o);}});
+      }
     }
     for(const it of I.items||[]){
       const spec=FURN[it.t];if(!spec)continue;
@@ -337,6 +346,8 @@ export class ContainerScene{
     const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-(BASE+.02)),p=new THREE.Vector3();ray.ray.intersectPlane(plane,p);
     this.drag={kind,id,obj,plane,start:p.clone(),orig:obj.position.clone(),moved:false,x0:e.clientX,y0:e.clientY,axis:null,valid:[0,0]};this.setMark(obj,'ok');
     if(kind==='wall')this.drag.axis=obj.userData.axis;
+    if(kind==='end'){const u=obj.userData;this.drag.end=u.end;this.drag.dir=u.dir;this.drag.len=0;
+      this.drag.ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),this.mat.selOk);this.drag.ghost.visible=false;this.room.add(this.drag.ghost);}
     this.controls.enabled=false;this.dragDone=true;e.stopPropagation();
     try{this.renderer.domElement.setPointerCapture(e.pointerId);}catch{}
   }
@@ -344,7 +355,16 @@ export class ContainerScene{
     const g=this.drag;if(!g)return;
     if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<5)return;g.moved=true;
     const p=new THREE.Vector3();if(!this.floorHit(e).ray.intersectPlane(g.plane,p))return;
-    const snap=v=>Math.round(v*20)/20;let dx=snap(p.x-g.start.x),dz=snap(p.z-g.start.z);
+    const snap=v=>Math.round(v*20)/20;
+    if(g.kind==='end'){ // lengthen or shorten along the wall
+      const proj=snap(p.clone().sub(g.start).dot(g.dir)),dl=g.end==='b'?proj:-proj,u=g.obj.userData;
+      const ok=!this.canResize||this.canResize(g.id,g.end,Math.round(dl*100));if(ok)g.valid=[dl,0];
+      g.obj.position.set(g.orig.x+g.dir.x*proj,g.orig.y,g.orig.z+g.dir.z*proj);
+      const A=g.end==='a'?u.A.clone().addScaledVector(g.dir,proj):u.A,B=g.end==='b'?u.B.clone().addScaledVector(g.dir,proj):u.B;
+      const len=Math.max(.02,A.distanceTo(B)),gh=g.ghost;gh.visible=true;gh.material=ok?this.mat.selOk:this.mat.selBad;
+      gh.scale.set(len,u.yc-u.y0+.04,.1);gh.position.set((A.x+B.x)/2,(u.y0+u.yc)/2,(A.z+B.z)/2);gh.rotation.y=u.rot;return;
+    }
+    let dx=snap(p.x-g.start.x),dz=snap(p.z-g.start.z);
     if(g.axis==='x')dz=0;if(g.axis==='z')dx=0;
     // The item follows the pointer; the marker turns red where it cannot be placed. Dropping there returns it to the last free spot.
     const ok=!this.canMove||this.canMove(g.kind,g.id,Math.round(dx*100),Math.round(dz*100));
@@ -355,6 +375,7 @@ export class ContainerScene{
     const g=this.drag;
     if(!g){if(this.down2&&this.editRoom&&Math.hypot(e.clientX-this.down2[0],e.clientY-this.down2[1])<6&&this.onRoomPick)this.onRoomPick(null);this.down2=null;return;}
     this.drag=null;this.controls.enabled=true;
+    if(g.kind==='end'){const dl=g.valid[0];if(g.moved&&dl&&this.onWallResize)this.onWallResize(g.id,g.end,Math.round(dl*100));else{g.ghost.visible=false;g.obj.position.copy(g.orig);}return;}
     const [vx,vz]=g.valid;
     if(g.moved&&(vx||vz)){if(this.onRoomMove)this.onRoomMove(g.kind,g.id,Math.round(vx*100),Math.round(vz*100));}
     else if(this.onRoomPick)this.onRoomPick({kind:g.kind,id:g.id});

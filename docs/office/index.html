@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=5">
+<link rel="stylesheet" href="./assets/style.css?v=6">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -18,7 +18,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=7"></script>
+<script type="module" src="./assets/app.js?v=8"></script>
 </head>
 <body>
 <main class="app">
@@ -129,9 +129,10 @@
           <b id="sel-name"></b>
           <button class="btn" id="sel-rot"><span aria-hidden="true">↻</span> <span data-i18n="rotate">Rotate</span></button>
           <button class="btn" id="sel-door">Add door</button>
+          <div class="stepper sel-len" id="sel-len" hidden><span data-i18n="length">Length</span><button class="icon" id="len-m" aria-label="−10 cm">−</button><output id="n-len"></output><button class="icon" id="len-p" aria-label="+10 cm">+</button></div>
           <button class="btn del" id="sel-del"><span aria-hidden="true">×</span> <span data-i18n="remove">Remove</span></button>
         </div>
-        <small data-i18n="intHint">Drag furniture and partitions to move them. Tap an item to rotate or remove it.</small>
+        <small data-i18n="intHint"></small>
         <div class="field"><span data-i18n="grpFurniture">Furniture</span>
           <div class="add-row furn-row">
             <button class="add" data-furn="desk"><b>+</b> <span>Desk</span></button>
