@@ -100,7 +100,8 @@ export class ContainerScene{
     const r=this.renderer.domElement.getBoundingClientRect();
     const v=new THREE.Vector2(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);
     const ray=new THREE.Raycaster();ray.setFromCamera(v,this.camera);
-    const hit=ray.intersectObjects(this.pickables,false)[0];
+    const shown=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true;};
+    const hit=ray.intersectObjects(this.pickables,false).find(h=>shown(h.object));
     if(hit&&this.onPick)this.onPick(hit.object.userData);
   }
   box(w,h,d,mat,pos,rotY=0,parent=this.layer||this.group,cast=true){
@@ -110,6 +111,8 @@ export class ContainerScene{
     this.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isCSS2DObject)o.element.remove();});
     this.group.clear();this.pickables=[];
     this.base=new THREE.Group();this.mid=new THREE.Group();this.top=new THREE.Group();this.group.add(this.base,this.mid,this.top);
+    // Walls exist twice: with openings (shown when assembled) and plain (shown while folded/packed).
+    this.open=new THREE.Group();this.solid=new THREE.Group();this.mid.add(this.open,this.solid);
   }
   // Build the whole cabin from a configuration object.
   build(cfg){
@@ -154,14 +157,14 @@ export class ContainerScene{
     const rot=Math.atan2(-a.z,a.x);
     const yb=BASE,yt=H-TOP;
     const at=(u,y,depth)=>o.clone().addScaledVector(a,u).addScaledVector(n,-depth).setY(y);
-    const piece=(u0,u1,y0,y1)=>{
+    const piece=(u0,u1,y0,y1,parent=this.open,pickable=true)=>{
       if(u1-u0<.005||y1-y0<.005)return;
       const geo=new THREE.BoxGeometry(u1-u0,y1-y0,PANEL_T);
       // Ribs continue across pieces: offset UVs by the piece's position along the wall.
       const uv=geo.attributes.uv,pos=geo.attributes.position;
       for(let i=0;i<uv.count;i++)uv.setXY(i,(u0+pos.getX(i)+(u1-u0)/2)/RIB,(y0+pos.getY(i)+(y1-y0)/2)/RIB);
       const m=new THREE.Mesh(geo,this.mat.panel);m.position.copy(at((u0+u1)/2,(y0+y1)/2,INSET+PANEL_T/2));m.rotation.y=rot;m.castShadow=m.receiveShadow=true;
-      m.userData={wall};this.mid.add(m);this.pickables.push(m);
+      m.userData={wall};parent.add(m);if(pickable)this.pickables.push(m);
     };
     const openings=items.filter(i=>ITEMS[i.type].opening).map(i=>({...i,...ITEMS[i.type]})).sort((p,q)=>p.u-q.u);
     let cursor=POST;
@@ -170,14 +173,15 @@ export class ContainerScene{
       piece(cursor,u0,yb,yt);piece(u0,u1,yb,Math.max(yb,op.bottom));piece(u0,u1,op.bottom+op.height,yt);cursor=u1;
     }
     piece(cursor,f.len-POST,yb,yt);
+    piece(POST,f.len-POST,yb,yt,this.solid,false);
     // Inner face so the cabin reads as closed through the glass.
     const inner=new THREE.Mesh(new THREE.PlaneGeometry(f.len-2*POST,yt-yb),this.mat.inner);
-    inner.position.copy(at(f.len/2,(yb+yt)/2,INSET+PANEL_T+.002));inner.lookAt(inner.position.clone().sub(n));this.mid.add(inner);
+    inner.position.copy(at(f.len/2,(yb+yt)/2,INSET+PANEL_T+.002));inner.lookAt(inner.position.clone().sub(n));this.open.add(inner);
     for(const it of items)this.buildItem(it,a,n,o,rot);
   }
   buildItem(it,a,n,o,rot){
     const spec=ITEMS[it.type],g=new THREE.Group();
-    g.position.copy(o.clone().addScaledVector(a,it.u).setY(spec.bottom));g.rotation.y=rot;this.mid.add(g);
+    g.position.copy(o.clone().addScaledVector(a,it.u).setY(spec.bottom));g.rotation.y=rot;this.open.add(g);
     // Local axes: x along the wall, y up, z outward (n). Origin at the wall's outer plane, lower edge centre.
     const W=spec.width,Hh=spec.height,d=-INSET;
     const add=(w,h,t,mat,x,y,z,cast=true)=>this.box(w,h,t,mat,[x,y,z],0,g,cast);
@@ -220,6 +224,8 @@ export class ContainerScene{
     const gap=.16,span=H-TOP-BASE,s=1-(1-gap/span)*e;
     this.mid.scale.y=s;this.mid.position.y=BASE*(1-s);this.top.position.y=-(span-gap)*e;
     this.group.children.forEach(o=>{if(o.isCSS2DObject||o.isLine)o.visible=e<.02;});
+    // Doors, windows and AC only appear once fully unfolded.
+    const opened=e<.02;this.open.visible=opened;this.solid.visible=!opened;
   }
   snapshot(){this.renderer.render(this.scene,this.camera);return new Promise(r=>this.renderer.domElement.toBlob(r,'image/png'));}
 }
