@@ -2,7 +2,7 @@
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
-import {sheetHtml,COMPANIES} from './sheet.js?v=4';
+import {sheetHtml,COMPANIES} from './sheet.js?v=5';
 
 const STR={
   en:{
@@ -30,11 +30,13 @@ const STR={
     emptyWall:'Nothing on this wall yet.',at:'at',area:'floor area',
     names:{door:'Door',window:'Window',wcwindow:'Small window',ac:'Air conditioning unit'},
     walls:{front:'Front',right:'Right',back:'Back',left:'Left'},
-    rows:{delivery:'Delivery',model:'Model',size:'Size',area:'Floor area',frame:'Frame',panel:'Panels and door',openings:'Openings',none:'None',layout:'Layout',furniture:'Interior',walls:'Partitions',electric:'Electrics',custom:'Custom'},
+    rows:{extras:'Extras',delivery:'Delivery',model:'Model',size:'Size',area:'Floor area',frame:'Frame',panel:'Panels and door',openings:'Openings',none:'None',layout:'Layout',furniture:'Interior',walls:'Partitions',electric:'Electrics',custom:'Custom'},
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',teamPw:'Module-T team password:',teamBad:'Wrong password.',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
+    addSmallWin:'WC window',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
+    extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tTh:'Thickness',tFloor:'Floor',
+    insPu:'Polyurethane',insRw:'Rock wool',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamPw:'Module-T team password:',teamBad:'Wrong password.',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
@@ -79,11 +81,13 @@ const STR={
     emptyWall:'Bu duvarda henüz bir şey yok.',at:'konum',area:'taban alanı',
     names:{door:'Kapı',window:'Pencere',wcwindow:'Küçük pencere',ac:'Klima dış ünitesi'},
     walls:{front:'Ön',right:'Sağ',back:'Arka',left:'Sol'},
-    rows:{delivery:'Teslimat',model:'Model',size:'Ölçü',area:'Taban alanı',frame:'Şase',panel:'Panel ve kapı',openings:'Açıklıklar',none:'Yok',layout:'Yerleşim',furniture:'İç mekân',walls:'Bölmeler',electric:'Elektrik',custom:'Özel'},
+    rows:{extras:'Ekstralar',delivery:'Teslimat',model:'Model',size:'Ölçü',area:'Taban alanı',frame:'Şase',panel:'Panel ve kapı',openings:'Açıklıklar',none:'Yok',layout:'Yerleşim',furniture:'İç mekân',walls:'Bölmeler',electric:'Elektrik',custom:'Özel'},
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',teamPw:'Module-T ekip şifresi:',teamBad:'Şifre yanlış.',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
+    addSmallWin:'WC penceresi',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
+    extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tTh:'Kalınlık',tFloor:'Zemin',
+    insPu:'Poliüretan',insRw:'Taş yünü',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamPw:'Module-T ekip şifresi:',teamBad:'Şifre yanlış.',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
@@ -109,7 +113,11 @@ const $=id=>document.getElementById(id);
 const INT=3,OPEN=4,SUM=5;
 const LIGHTS={'3000':1,'6000':2,'10000':3};
 const S={lang:'en',delivery:null,packed:false,size:SIZES[1],frame:'white',panel:'white',items:[],wall:'front',step:0,dims:true,
-  plan:null,edited:false,furn:[],parts:[],sel:null,openEdited:false,kept:false};
+  plan:null,edited:false,furn:[],parts:[],sel:null,openEdited:false,kept:false,opts:null};
+// Extra options: shutters, bars, pmr, h = net internal height (cm) are offered to visitors; ins/th/floor only to the internal team.
+const OPTS0={shutters:false,bars:false,pmr:false,h:240,ins:'pu',th:50,floor:'std'};S.opts={...OPTS0};
+// Effective size: a higher ceiling makes the cabin taller.
+const sz=()=>({...S.size,height:+(S.size.height+(S.opts.h-240)/100).toFixed(2)});
 let scene=null,nextId=1;
 const T=()=>STR[S.lang];
 function fmt(v,d=2){const s=v.toFixed(d).replace(/\.?0+$/,'');return S.lang==='tr'?s.replace('.',','):s;}
@@ -333,11 +341,11 @@ function renderInterior(){
 // ---------- Undo history ----------
 // Every change to the configuration (not the view, step or language) is recorded; undo restores the previous one.
 const HIST=[];let CUR=null,START=null;
-const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.items,pl:S.plan,e:S.edited,fu:S.furn,pa:S.parts,oe:S.openEdited,k:S.kept});
+const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.items,pl:S.plan,e:S.edited,fu:S.furn,pa:S.parts,op:S.opts,oe:S.openEdited,k:S.kept});
 function record(){const s=snap();if(CUR!==null&&s!==CUR){HIST.push(CUR);if(HIST.length>200)HIST.shift();}CUR=s;}
 function restore(json){
   const o=JSON.parse(json);
-  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,openEdited:o.oe,kept:o.k,sel:null});
+  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,opts:{...OPTS0,...(o.op||{})},openEdited:o.oe,kept:o.k,sel:null});
   CUR=json;$('plan-status').textContent='';$('int-status').textContent='';$('add-status').textContent='';
   if(S.packed&&S.delivery!=='flatpack')setPacked(false);
   if(!S.delivery&&S.step>0)setStep(0);else rebuild();
@@ -350,11 +358,11 @@ function renderHistory(){const st=startState();$('undo').disabled=!HIST.length;$
 
 function rebuild(){
   record();
-  if(scene)scene.build({size:S.size,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:S.step===OPEN?S.wall:null,
+  if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:S.step===OPEN?S.wall:null,
     showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null},cutaway:S.step===INT,editRoom:S.step===INT});
-  $('readout').textContent=T().readout(S.size,S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
+  $('readout').textContent=T().readout(sz(),S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
   $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('stage').dataset.mode=S.step===INT?'interior':'';
-  renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderSummary();renderHistory();
+  renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderExtras();renderSummary();renderHistory();
 }
 function renderSizes(){
   const t=T();$('size-list').replaceChildren(...SIZES.map(s=>{
@@ -405,9 +413,18 @@ function renderItems(){
 function counts(wall){
   const out={};for(const it of S.items.filter(i=>!wall||i.wall===wall))out[it.type]=(out[it.type]||0)+1;return out;
 }
+function extrasText(){
+  const t=T(),o=S.opts,x=[];
+  if(o.shutters)x.push(t.exShutters);if(o.bars)x.push(t.exBars);if(o.pmr)x.push(t.exPmr);if(o.h!==240)x.push(`${t.exHeight} ${o.h} cm`);
+  return x.join(', ');
+}
+function renderExtras(){
+  const f=$('extras');if(!f)return;
+  f.shutters.checked=S.opts.shutters;f.bars.checked=S.opts.bars;f.pmr.checked=S.opts.pmr;f.h.value=String(S.opts.h);
+}
 function summaryRows(){
   const t=T(),r=t.rows,f=colour(S.frame),p=colour(S.panel);
-  const rows=[[r.delivery,S.delivery?t.delivery[S.delivery]:'—'],[r.model,S.size.ref],[r.size,`${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(S.size.height*100)} cm`],
+  const rows=[[r.delivery,S.delivery?t.delivery[S.delivery]:'—'],[r.model,S.size.ref],[r.size,`${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(sz().height*100)} cm`],
     [r.area,`${fmt(S.size.length*S.size.depth,1)} m²`],[r.frame,`${f[S.lang]} (${f.ral})`],[r.panel,`${p[S.lang]} (${p.ral})`]];
   for(const w of WALLS){
     const c=counts(w),parts=Object.entries(c).map(([k,n])=>t.count(n,k));
@@ -417,6 +434,7 @@ function summaryRows(){
   const fc={};for(const i of S.furn)if(!FURN[i.t].elec)fc[i.t]=(fc[i.t]||0)+1;
   rows.push([r.furniture,Object.keys(fc).length?Object.entries(fc).map(([k,n])=>`${n} ${t.fl[k][n>1?1:0]}`).join(', '):r.none]);
   if(S.parts.length){const dn=S.parts.filter(w=>w.door).length;rows.push([r.walls,`${S.parts.length} ${t.fl.wall[S.parts.length>1?1:0]}${dn?`, ${dn} ${dn>1?t.innerDoors:t.innerDoor}`:''}`]);}
+  rows.push([r.extras,extrasText()||r.none]);
   rows.push([r.electric,`${nEl('socket')} ${t.sockets.toLowerCase()}, ${nEl('light')} ${t.lights}`]);
   return rows;
 }
@@ -490,7 +508,7 @@ $('quote-form').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,t=T();
   if(!f.checkValidity()||!f.consent.checked){$('form-status').textContent=t.required;$('form-status').className='status warn';return;}
   const data=Object.fromEntries(new FormData(f));delete data.consent;
-  const payload={...data,configuration:summaryText(),items:S.items.map(({wall,type,u})=>({wall,type,code:ITEMS[type].code,u})),size:S.size.ref,plan:S.plan,planEdited:S.edited,interior:S.furn.map(({t,x,y,r})=>({t,x,y,r})),partitions:S.parts.map(({a,b,door})=>({a,b,door})),sockets:nEl('socket'),lights:nEl('light'),lang:S.lang,page:location.href};
+  const payload={...data,configuration:summaryText(),items:S.items.map(({wall,type,u})=>({wall,type,code:ITEMS[type].code,u})),size:S.size.ref,plan:S.plan,planEdited:S.edited,interior:S.furn.map(({t,x,y,r})=>({t,x,y,r})),partitions:S.parts.map(({a,b,door})=>({a,b,door})),sockets:nEl('socket'),lights:nEl('light'),options:S.opts,lang:S.lang,page:location.href};
   $('form-submit').disabled=true;
   try{
     await fetch(QUOTE_ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
@@ -528,24 +546,30 @@ function useRef(ref){const m=/^([A-Z]+)(\d{4})(\d+)$/.exec(ref);if(!m)return;try
 let views=[];
 function captureViews(){
   if(!scene)return [];
-  const base={size:S.size,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
+  const base={size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
   const out=[{src:scene.capture({...base,cutaway:false},35,18),cap:'Exterior'},{src:scene.capture({...base,cutaway:false},-145,18),cap:'Exterior, rear side'}];
   if(S.furn.length||S.parts.length)out.push({src:scene.capture({...base,cutaway:true},0,76,{room:true}),cap:'Interior layout'});
   rebuild();return out;
 }
 function renderSheet(){
   const f=$('sheet-form');
-  $('sheet-pages').innerHTML=sheetHtml({S,SIZES,ITEMS,COLOURS,company:'uk',ref:f.ref.value,date:f.date.value,client:f.client.value,project:f.project.value,by:f.by.value,notes:f.notes.value,views,logo:'./assets/module-t-logo.png'});
+  $('sheet-pages').innerHTML=sheetHtml({S:{...S,size:sz()},SIZES,ITEMS,COLOURS,company:'uk',ref:f.ref.value,date:f.date.value,client:f.client.value,project:f.project.value,by:f.by.value,notes:f.notes.value,views,logo:'./assets/module-t-logo.png'});
 }
 function openSheet(){
   const f=$('sheet-form'),d=new Date();
   if(!f.ref.value)f.ref.value=suggestRef('uk');
   f.date.value=`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
   try{f.by.value=f.by.value||localStorage.getItem('mt-sheet-by')||'';}catch{}
-  views=captureViews();renderSheet();$('sheet').hidden=false;document.body.classList.add('sheet-open');
+  syncSheetOpts();views=captureViews();renderSheet();$('sheet').hidden=false;document.body.classList.add('sheet-open');
 }
-function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('sheet-open');}
-$('sheet-form').addEventListener('input',renderSheet);
+function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('sheet-open');rebuild();}
+$('sheet-form').addEventListener('input',e=>{
+  const f=$('sheet-form'),n=e.target.name;
+  if(['shutters','bars','pmr'].includes(n))S.opts[n]=e.target.checked;
+  else if(['h','th'].includes(n))S.opts[n]=+e.target.value;else if(['ins','floor'].includes(n))S.opts[n]=e.target.value;
+  renderSheet();
+});
+function syncSheetOpts(){const f=$('sheet-form');for(const k of ['shutters','bars','pmr'])f[k].checked=S.opts[k];for(const k of ['h','th','ins','floor'])f[k].value=String(S.opts[k]);}
 $('sheet-close').addEventListener('click',closeSheet);
 $('sheet-print').addEventListener('click',()=>{const f=$('sheet-form');useRef(f.ref.value);try{localStorage.setItem('mt-sheet-by',f.by.value);}catch{}
   const t=document.title;document.title=f.ref.value+'_TECHNICAL_SHEET';window.print();document.title=t;});
@@ -562,8 +586,9 @@ document.querySelectorAll('[data-add]').forEach(b=>b.addEventListener('click',()
 $('step-prev').addEventListener('click',()=>setStep(S.step-1));$('step-next').addEventListener('click',()=>setStep(S.step+1));
 $('t-dims').addEventListener('click',()=>{S.dims=!S.dims;$('t-dims').setAttribute('aria-pressed',String(S.dims));rebuild();});
 $('t-3d').addEventListener('click',()=>scene?.look(35,18));
-$('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();$('plan-status').textContent='';setStep(0);});
+$('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();S.opts={...OPTS0};$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
+$('extras').addEventListener('input',e=>{const n=e.target.name;if(n==='h')S.opts.h=+e.target.value;else if(n in S.opts)S.opts[n]=e.target.checked;rebuild();});
 $('add-wall').addEventListener('click',addWall);$('undo').addEventListener('click',undo);$('undo-all').addEventListener('click',undoAll);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
 // +/- add a socket or light at the nearest free place, or remove the last one added.
 for(const [id,t,d] of [['sockets-m','socket',-1],['sockets-p','socket',1],['lights-m','light',-1],['lights-p','light',1]])
@@ -589,7 +614,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=14');
+  const {ContainerScene}=await import('./scene.js?v=15');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

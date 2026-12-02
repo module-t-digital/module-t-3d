@@ -30,7 +30,9 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - `docs/office/assets/sheet.js`: COMPANIES (şirket başlık/adres), GENERAL (genel şartname metni, FR260826 föyünün 5–6. sayfalarından çevrildi), planSvg (ölçülü plan, kodlar, kapı yayları, mobilya sembolleri, oda m²), elevationSvg (4 cephe, kapı üstü lamba), projectSpec (seçimlerden madde madde şartname), sheetHtml (sayfalar).
 - Sayfalar: 1 plan + ön görünüş, 2 arka/sol/sağ görünüş, 3 proje şartnamesi, 4 3D görüntüler (scene.capture), 5–6 genel şartname. PDF = tarayıcının "PDF olarak kaydet"i (A4, kenar boşluğu yok).
 - Referans: önek + YYAA + ayın sıra no (ör. UK261201). FR örneklerinden çıkarım (FR261214, FR260826); kullanıcı kuralı bilmiyor. Sıra no tarayıcı başına localStorage'da tutulur, elle değiştirilebilir — ortak sayaç değil.
-- Teyit bekleyenler: UK şirket no/VAT (alt bilgide yok), zemin 16 mm + 2,5 mm PVC (FR föyü) vs sitede 18 mm + 3 mm; tavan 40/50 mm; referans sayfaları (7–8) UK için eklenmedi; FR föyündeki ürün fotoğrafları kullanılmadı.
+- Seçenekler (S.opts, kullanıcı onayı 2 Aralık): müşteri Özet adımında panjur, güvenlik parmaklığı, PMR kapı+WC, iç yükseklik 240/250/260/270 seçer (yükseklik 3D'yi de yükseltir; panjur/parmaklık 3D'de görünür). İç ekip föy penceresinde yalıtım (PU/taş yünü), kalınlık (50/60/100), zemin (standart/güçlendirilmiş) seçer ve müşterinin seçtiklerini değiştirebilir. Hepsi şartnameye ve özete yansır.
+- Zemin: UK için de Fransa föyü değerleri (16 mm fiber çimento + 2,5 mm PVC) — kullanıcı kararı.
+- Teyit bekleyenler: UK şirket no/VAT (alt bilgide yok); tavan 40/50 mm (50 kullanıldı); referans sayfaları (7–8) UK için eklenmedi; FR föyündeki ürün fotoğrafları kullanılmadı.
 
 ## Açık işler
 - Teklif formu: `office/apps-script.gs` kullanıcı tarafından yayınlanıp URL `QUOTE_ENDPOINT`'e yazılınca form sayfa içinde açılır; şu an boş → seçimleri kopyalayıp module-t.co.uk/contact/ açar.

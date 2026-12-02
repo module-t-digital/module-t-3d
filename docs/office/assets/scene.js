@@ -144,7 +144,7 @@ export class ContainerScene{
   build(cfg){
     this.clear();
     const L=cfg.size.length,D=cfg.size.depth,H=cfg.size.height;this.dims={L,D,H};
-    this.mat.panel.color.set(cfg.panelHex);this.mat.door.color.set(cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
+    this.extras=cfg.extras||{};this.mat.panel.color.set(cfg.panelHex);this.mat.door.color.set(cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
     const F=this.mat.frame,corners=[];
     for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2])corners.push([x,z]);
     // Base frame (stays put when packed): bottom rails, castings, forklift pockets, floor.
@@ -220,6 +220,8 @@ export class ContainerScene{
       for(const x of [-W/4+fr*.1,W/4-fr*.1])pick(add(W/2-fr*1.4,Hh-2*fr,.01,this.mat.glass,x,Hh/2,d-.03,false));
       add(W+.08,.035,.12,this.mat.metal,0,-.018,d+.03);
       add(W-.02,Hh-.02,.01,this.mat.dark,0,Hh/2,d-PANEL_T,false);
+      if(it.type==='window'&&this.extras.shutters){add(W+.1,.17,.16,this.mat.frame,0,Hh+.03,d+.09);for(const x of [-W/2-.03,W/2+.03])add(.035,Hh,.05,this.mat.frame,x,Hh/2,d+.03,false);}
+      if(it.type==='window'&&this.extras.bars){for(let i=1;i<6;i++)add(.016,Hh-.04,.016,this.mat.metal,-W/2+W*i/6,Hh/2,d+.05,false);for(const y of [.18,Hh-.18])add(W-.02,.03,.02,this.mat.metal,0,y,d+.05,false);}
     }else if(it.type==='door'){
       const fr=.05;
       for(const [w,h,x,y] of [[W+2*fr,fr,0,Hh+fr/2],[fr,Hh+fr,-W/2-fr/2,(Hh+fr)/2],[fr,Hh+fr,W/2+fr/2,(Hh+fr)/2]])add(w,h,.08,this.mat.dark,x,y,d-.01);

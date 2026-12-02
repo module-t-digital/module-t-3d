@@ -199,15 +199,17 @@ export function projectSpec(S,COLOURS){
   const cnt=k=>S.items.filter(i=>i.type===k).length,fc=t=>S.furn.filter(i=>i.t===t).length;
   const frame=COLOURS.find(c=>c.id===S.frame),panel=COLOURS.find(c=>c.id===S.panel);
   const L=S.size.length,D=S.size.depth,wet=S.furn.some(i=>WET.has(i.t)),doorsIn=S.parts.filter(w=>w.door).length;
+  const o=S.opts||{},ins=o.ins==='rw'?'rock wool':'polyurethane',th=o.th||50,hIn=o.h||240;
   const b=[];
-  b.push(['Walls (external and internal)',`polyurethane-insulated sandwich panels, 50 mm; painted galvanised steel faces 0.50 mm; colour ${panel.ral}.`]);
+  b.push(['Walls (external and internal)',`${ins}-insulated sandwich panels, ${th} mm; painted galvanised steel faces 0.50 mm; colour ${panel.ral}.`]);
+  b.push(['Heights',`net internal height ${(hIn*10).toLocaleString('en-GB')} mm${hIn!==240?' (option)':''}; external height ${Math.round(S.size.height*1000).toLocaleString('en-GB')} mm.`]);
   b.push(['Frame and corner posts',`galvanised steel, painted ${frame.ral}.`]);
   b.push(['Ceiling','polyurethane-insulated sandwich panel, painted galvanised steel 0.50 mm, RAL 9002.']);
-  if(cnt('window'))b.push(['Windows',`${cnt('window')} × PVC tilt-and-turn, double glazing 4+12+4 mm, 970 × 1,200 mm.`]);
+  if(cnt('window'))b.push(['Windows',`${cnt('window')} × PVC tilt-and-turn, double glazing 4+12+4 mm, 970 × 1,200 mm${o.shutters?'; with roller shutters (option)':''}${o.bars?'; with security bars (option)':''}.`]);
   if(cnt('wcwindow'))b.push(['Sanitary windows',`${cnt('wcwindow')} × PVC bottom-hung, obscured double glazing, 600 × 400 mm.`]);
-  if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${panel.ral}, polyurethane insulation, 845 × 1,960 mm; stainless steel handle and lock, 3 keys per door.`]);
+  if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${panel.ral}, polyurethane insulation, 845 × 1,960 mm${o.pmr?', accessible (PMR) version (option)':''}; stainless steel handle and lock, 3 keys per door.`]);
   if(S.parts.length)b.push(['Interior partitions',`${plural(S.parts.length,'partition wall','partition walls')}, 50 mm sandwich panel${doorsIn?`, with ${plural(doorsIn,'interior door','interior doors')} 840 × 1,960 mm`:''}.`]);
-  b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm${wet?'; floor drain in sanitary areas':''}.`]);
+  b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm; ${o.floor==='rf'?'reinforced floor (option)':'load capacity 200 kg/m²'}${wet?'; floor drain in sanitary areas':''}.`]);
   const el=[`1 × CE distribution board per module`,`${plural(fc('socket'),'double socket','double sockets')} (positions on the plan)`,`${fc('light')} × LED light fitting 2 × 36 W (positions on the plan)`,
     `${plural(cnt('door'),'exterior round light','exterior round lights')} 15 W above the entrance door${cnt('door')>1?'s':''}`];
   if(fc('acin')||cnt('ac'))el.push(`air conditioning: ${fc('acin')} indoor unit${fc('acin')===1?'':'s'}, ${cnt('ac')} outdoor unit${cnt('ac')===1?'':'s'}`);
@@ -219,6 +221,7 @@ export function projectSpec(S,COLOURS){
     if(fc('shower'))sa.push(`${fc('shower')} × shower with non-slip tray (92 × 102 cm)`);
     if(fc('kitchen'))sa.push(`${fc('kitchen')} × kitchenette with stainless steel sink and base unit`);
     sa.push('waste water pipes PVC Ø 50 / Ø 100 mm; clean water inlet Ø 25 mm, distribution Ø 20 mm');
+    if(o.pmr)sa.push('accessible (PMR) WC, washbasin and shower fittings (option)');
     if(fc('wc')||fc('basin'))sa.push('accessories: toilet roll holder, towel and soap dispensers, mirror above each washbasin, WC seat; electric extractor fan (10 cm, 7 W)');
     b.push(['Sanitary equipment',sa]);
   }
@@ -229,7 +232,7 @@ export function projectSpec(S,COLOURS){
   b.push(['Delivery',S.delivery==='flatpack'?'flatpack (self-assembly on site; up to 10 units per lorry). Connection points are prepared at the factory; plumbing and electrical connections on site by the customer.'
     :'monoblock, delivered fully assembled with electrics'+(wet?' and plumbing':'')+' installed at the factory.']);
   b.push(['Transport','to the customer’s address.']);
-  const title=`NEW prefabricated modular ${S.plan?'office':'cabin'}, ${n2(L)} × ${n2(D)} m (${n2(L*D)} m²), sandwich panels with polyurethane insulation (50 mm walls). Colour ${panel.ral} (façade, interior and frames).`;
+  const title=`NEW prefabricated modular ${S.plan?'office':'cabin'}, ${n2(L)} × ${n2(D)} m (${n2(L*D)} m²), sandwich panels with ${ins} insulation (${th} mm walls). Colour ${panel.ral} (façade, interior and frames).`;
   return {title,items:b};
 }
 
