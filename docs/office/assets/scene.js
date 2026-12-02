@@ -7,7 +7,7 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {CSS2DRenderer,CSS2DObject} from './vendor/CSS2DRenderer.js';
 import {ITEMS} from './config.js';
-import {FURN} from './plans.js?v=2';
+import {FURN} from './plans.js?v=3';
 
 const POST=0.16,BASE=0.22,TOP=0.22,INSET=0.035,PANEL_T=0.06,RIB=0.25;
 
@@ -353,7 +353,7 @@ export class ContainerScene{
     const {kind,id}=hit.object.userData;let obj=hit.object;while(obj.parent&&obj.parent!==this.room)obj=obj.parent;
     const plane=new THREE.Plane(new THREE.Vector3(0,1,0),-(BASE+.02)),p=new THREE.Vector3();ray.ray.intersectPlane(plane,p);
     this.drag={kind,id,obj,plane,start:p.clone(),orig:obj.position.clone(),moved:false,x0:e.clientX,y0:e.clientY,axis:null,valid:[0,0]};this.setMark(obj,'ok');
-    if(kind==='wall')this.drag.axis=obj.userData.axis;
+    if(kind==='wall'){this.drag.axis=obj.userData.axis;for(const c of this.room.children)if(c.userData.kind==='end')c.visible=false;}
     if(kind==='end'){const u=obj.userData;this.drag.end=u.end;this.drag.dir=u.dir;this.drag.len=0;
       this.drag.ghost=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),this.mat.selOk);this.drag.ghost.visible=false;this.room.add(this.drag.ghost);}
     this.controls.enabled=false;this.dragDone=true;e.stopPropagation();

@@ -270,3 +270,10 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 .copyright{margin:0;padding:0 16px 10px;font-size:11px;color:#98a2ab;text-align:right}
 @media (max-width:640px){.toolbar .hist{gap:10px}.copyright{text-align:center}}
 .toolbar .hist .link{margin-left:0}
+/* Why something cannot be placed */
+.reason{position:absolute;left:50%;bottom:40px;z-index:6;transform:translate(-50%,6px);display:flex;align-items:center;gap:7px;max-width:calc(100% - 32px);
+  background:#ffffffeb;border:1px solid var(--line);border-radius:16px;padding:6px 12px;font-size:12px;font-weight:600;color:var(--text);
+  box-shadow:0 4px 14px #1b2a3a14;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
+.reason:before{content:"";width:7px;height:7px;border-radius:50%;background:#d0273e;flex:none}
+.reason.on{opacity:1;transform:translate(-50%,0)}
+.stage:not([data-mode=interior]) .reason{bottom:100px}

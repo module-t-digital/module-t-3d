@@ -62,17 +62,17 @@ export const PLANS = [
   {id:'OC-20', size:'6000', en:'Office with kitchenette and WC', tr:'Mutfaklı ve WC\'li ofis',
     openings:[['front','window',0.8],['front','door',2.1],['front','window',3.4],['right','wcwindow',1.86]],
     walls:[{a:[455,0],b:[455,105]},{a:[455,105],b:[600,105],door:{at:90,w:60}}],
-    items:[...office(50,118,35,88,70,190),{t:'kitchen',x:424,y:55,r:270,w:100,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:578,y:50,r:270}]},
+    items:[...office(50,118,35,88,70,190),{t:'kitchen',x:424,y:55,r:270,w:100,d:55},{t:'wc',x:490,y:38,r:0},{t:'basin',x:578,y:35,r:270}]},
   {id:'OC-21', size:'6000', en:'Shared workspace and sanitary', tr:'Ortak çalışma alanı ve WC',
     openings:[['front','window',0.8],['front','door',2.33],['front','window',3.7],['back','wcwindow',0.92],['right','door',1.74]],
     walls:[{a:[460,0],b:[460,120]},{a:[460,120],b:[600,120]}],
     items:[{t:'cabinet',x:45,y:30,r:0,w:68},{t:'desk',x:115,y:85,r:270,d:72},{t:'chair',x:44,y:100,r:90},
       {t:'desk',x:187,y:85,r:90,d:72},{t:'cabinet',x:256,y:30,r:0,w:65},{t:'chair',x:258,y:100,r:270},
-      {t:'kitchen',x:563,y:178,r:270,w:105,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:560,y:98,r:180}]},
+      {t:'kitchen',x:563,y:178,r:270,w:105,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:505,y:96,r:180}]},
   {id:'OC-22', size:'6000', en:'Dual office with central sanitary unit', tr:'Ortada WC\'li çift ofis',
     openings:[['front','door',0.71],['front','door',5.29],['left','window',1.2],['right','window',1.2],['back','wcwindow',3.0]],
     walls:[{a:[247,0],b:[247,240],door:{at:171,w:80}},{a:[353,0],b:[353,240],door:{at:171,w:80}},{a:[247,120],b:[353,120],door:{at:53,w:60}}],
-    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:78,r:270}]},
+    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:50,r:270}]},
   {id:'OC-23', size:'6000', en:'Open plan office with two workstations', tr:'İki çalışma alanlı açık ofis',
     openings:[['left','window',1.18],['right','door',0.74]],
     walls:[],
@@ -80,7 +80,7 @@ export const PLANS = [
   {id:'OC-24', size:'6000', en:'Dual office with central entrance and WC', tr:'Ortada giriş ve WC\'li çift ofis',
     openings:[['front','window',0.8],['front','door',3.0],['front','window',5.2],['back','wcwindow',3.0]],
     walls:[{a:[247,0],b:[247,240],door:{at:171,w:80}},{a:[353,0],b:[353,240],door:{at:171,w:80}},{a:[247,120],b:[353,120],door:{at:53,w:60}}],
-    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:78,r:270}]},
+    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:50,r:270}]},
   {id:'OC-25', size:'6000', en:'Dual office with WC and kitchenette', tr:'WC ve mutfaklı çift ofis',
     openings:[['front','door',0.7],['front','window',3.0],['front','door',5.3],['left','window',0.91],['right','window',1.53],['back','wcwindow',3.0]],
     walls:[{a:[215,0],b:[215,240],door:{at:142,w:60}},{a:[385,0],b:[385,240],door:{at:142,w:60}},{a:[215,100],b:[385,100],door:{at:35,w:60}}],
@@ -131,3 +131,30 @@ export function wallRect(w){
 export const hits=(a,b,tol=1)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>tol&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>tol;
 // Wall-mounted units hang above the furniture: they only collide with partitions and with each other.
 export const layer=t=>FURN[t].wall?'wall':'floor';
+
+// ---------- Keep doors and windows clear ----------
+// Free passage kept in front of an exterior door, on each side of an interior door, and a strip at a window.
+export const DOOR_CLEAR=60, IDOOR_CLEAR=45, WIN_CLEAR=15;
+// Zones in front of exterior openings (plan cm). items: [{wall,type,u}], spec: ITEMS from config.js.
+export function openingZones(items,spec,L,D){
+  const out=[];
+  for(const it of items){
+    const s=spec[it.type];if(!s||!s.opening)continue;
+    const door=it.type==='door',w=s.width*100+(door?10:0),c=it.u*100,dep=door?DOOR_CLEAR:WIN_CLEAR;
+    const r=it.wall==='front'?[c-w/2,D-dep,c+w/2,D]:it.wall==='back'?[L-c-w/2,0,L-c+w/2,dep]
+      :it.wall==='left'?[0,c-w/2,dep,c+w/2]:[L-dep,D-c-w/2,L,D-c+w/2];
+    out.push({rect:r,kind:door?'door':'window',id:it.id});
+  }
+  return out;
+}
+// Swing zones on both sides of interior doors in partitions.
+export function innerDoorZones(walls){
+  const out=[];
+  for(const w of walls){
+    if(!w.door)continue;
+    const len=Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]),ux=(w.b[0]-w.a[0])/len,uy=(w.b[1]-w.a[1])/len;
+    const cx=w.a[0]+ux*w.door.at,cy=w.a[1]+uy*w.door.at,h=w.door.w/2,c=IDOOR_CLEAR;
+    out.push({rect:Math.abs(ux)>Math.abs(uy)?[cx-h,cy-c,cx+h,cy+c]:[cx-c,cy-h,cx+c,cy+h],id:w.id});
+  }
+  return out;
+}
