@@ -1,5 +1,5 @@
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
-import {PLANS,FURN,WET} from './plans.js?v=1';
+import {PLANS,FURN,WET,itemRect,wallRect,hits,layer} from './plans.js?v=2';
 
 const STR={
   en:{
@@ -14,7 +14,7 @@ const STR={
     wFront:'Front',wRight:'Right',wBack:'Back',wLeft:'Left',hint:'Drag to rotate · tap a wall to select it',loading:'Preparing the scene',
     errTitle:'3D is not available in this browser.',errText:'You can still choose your options and request a quote.',
     tDims:'Dimensions',t3d:'3D view',reset:'Start again',stSize:'Size',stColour:'Colour',stOpenings:'Openings',stSummary:'Summary',
-    sizeTitle:'Choose a standard size',sizeNote:'External height 260 cm. Each size starts with a typical door and window layout; change it in step 4 or pick a standard plan in step 5.',
+    sizeTitle:'Choose a standard size',sizeNote:'External height 260 cm. Pick a standard interior plan in step 4; doors and windows can be changed in step 5.',
     colourTitle:'Colours',cFrame:'Frame and corners',cPanel:'Wall panels and door',colourNote:'Other RAL colours on request. Screen colours are indicative.',
     openTitle:'Doors, windows and air conditioning',addDoor:'Door',addWindow:'Window',addAc:'Air con',
     summaryTitle:'Your office container',prev:'Back',next:'Next',quoteMain:'Request a quote',
@@ -33,7 +33,10 @@ const STR={
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
     addSmallWin:'WC window',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
-    planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 4.',
+    planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
+    planKept:'{id} interior applied. Your own doors and windows were kept.',planOpenings:'Also place doors and windows as on the plan',
+    noSpace:'There is no free space for this item. Move or remove something first.',noRotate:'There is no room to rotate it here. Move it first.',
+    noWallSpace:'There is no free line across the cabin for a partition. Move some furniture first.',
     planNote:'Layouts are taken from the Module-T catalogue plans; positions are approximate.',
     intEdit:'Edit',intHint:'Drag furniture and partitions to move them. Tap an item to rotate or remove it.',
     grpFurniture:'Furniture',grpSanitary:'Sanitary and kitchen',grpServices:'Partitions and services',
@@ -59,7 +62,7 @@ const STR={
     wFront:'Ön',wRight:'Sağ',wBack:'Arka',wLeft:'Sol',hint:'Döndürmek için sürükle · seçmek için duvara dokun',loading:'Sahne hazırlanıyor',
     errTitle:'Bu tarayıcıda 3D kullanılamıyor.',errText:'Seçimlerini yine de yapıp teklif isteyebilirsin.',
     tDims:'Ölçüler',t3d:'3D görünüm',reset:'Baştan başla',stSize:'Ölçü',stColour:'Renk',stOpenings:'Açıklıklar',stSummary:'Özet',
-    sizeTitle:'Standart ölçü seç',sizeNote:'Dış yükseklik 260 cm. Her ölçü tipik bir kapı/pencere yerleşimiyle başlar; 4. adımda değiştirebilir, 5. adımda standart bir plan seçebilirsin.',
+    sizeTitle:'Standart ölçü seç',sizeNote:'Dış yükseklik 260 cm. 4. adımda standart bir iç plan seçebilir, 5. adımda kapı ve pencereleri değiştirebilirsin.',
     colourTitle:'Renkler',cFrame:'Şase ve köşeler',cPanel:'Duvar panelleri ve kapı',colourNote:'Diğer RAL renkleri talebe göre. Ekran renkleri temsilidir.',
     openTitle:'Kapı, pencere ve klima',addDoor:'Kapı',addWindow:'Pencere',addAc:'Klima',
     summaryTitle:'Ofis konteynerin',prev:'Geri',next:'İleri',quoteMain:'Teklif iste',
@@ -78,7 +81,10 @@ const STR={
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
     addSmallWin:'WC penceresi',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
-    planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 4. adımda değiştirebilirsin.',
+    planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
+    planKept:'{id} iç yerleşimi uygulandı. Kendi kapı ve pencerelerin korundu.',planOpenings:'Kapı ve pencereleri de plana göre yerleştir',
+    noSpace:'Bu eşya için boş yer yok. Önce bir şeyi taşı veya kaldır.',noRotate:'Burada döndürmeye yer yok. Önce biraz taşı.',
+    noWallSpace:'Bölme duvarı için boş bir hat yok. Önce bazı eşyaları taşı.',
     planNote:'Yerleşimler Module-T kataloğundaki planlardan alınmıştır; konumlar yaklaşıktır.',
     intEdit:'Düzenle',intHint:'Mobilya ve bölme duvarlarını sürükleyerek taşı. Döndürmek veya kaldırmak için öğeye dokun.',
     grpFurniture:'Mobilya',grpSanitary:'Islak hacim ve mutfak',grpServices:'Bölme ve tesisat',
@@ -95,10 +101,10 @@ const STR={
 };
 const WALLS=['front','right','back','left'],AZ={front:0,right:90,back:180,left:-90},GAP=.12,STEP=.25;
 const $=id=>document.getElementById(id);
-const OPEN=3,INT=4,SUM=5;
+const INT=3,OPEN=4,SUM=5;
 const LIGHTS={'3000':1,'6000':2,'10000':3};
 const S={lang:'en',delivery:null,packed:false,size:SIZES[1],frame:'white',panel:'white',items:[],wall:'front',step:0,dims:true,
-  plan:null,edited:false,furn:[],parts:[],sel:null,sockets:2,lights:2};
+  plan:null,edited:false,furn:[],parts:[],sel:null,sockets:2,lights:2,openEdited:false,kept:false};
 let scene=null,nextId=1;
 const T=()=>STR[S.lang];
 function fmt(v,d=2){const s=v.toFixed(d).replace(/\.?0+$/,'');return S.lang==='tr'?s.replace('.',','):s;}
@@ -125,7 +131,7 @@ function nearestFit(wall,type,u){for(let k=0;k<=80;k++)for(const s of k?[1,-1]:[
 // ---------- Interior ----------
 const LC=()=>Math.round(S.size.length*100),DC=()=>Math.round(S.size.depth*100),MARGIN=10;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resetInterior(){S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;S.sockets=2;S.lights=LIGHTS[S.size.id]||2;}
+function resetInterior(){S.openEdited=false;S.kept=false;S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;S.sockets=2;S.lights=LIGHTS[S.size.id]||2;}
 const markEdited=()=>{if(S.plan)S.edited=true;};
 function footprint(it){const sp=FURN[it.t],w=it.w||sp.w,d=it.d||sp.d;return (it.r||0)%180?[d,w]:[w,d];}
 function clampItem(it){
@@ -142,31 +148,68 @@ function clampWall(w){
   else if(w.a[1]===w.b[1]){const y=clamp(w.a[1],20,D-20);w.a[1]=w.b[1]=Math.round(y);}
   return w;
 }
+function planOpenings(p){S.items=[];for(const [wall,type,u] of p.openings){const v=nearestFit(wall,type,u);if(v!==undefined)S.items.push({id:nextId++,wall,type,u:v});}S.openEdited=false;S.kept=false;}
+// A plan brings its doors and windows, unless the visitor has already arranged their own: then only the interior changes.
 function applyPlan(p){
-  const t=T();S.items=[];
-  for(const [wall,type,u] of p.openings){const v=nearestFit(wall,type,u);if(v!==undefined)S.items.push({id:nextId++,wall,type,u:v});}
+  const t=T(),keep=S.openEdited;if(!keep)planOpenings(p);S.kept=keep;$('int-status').textContent='';
   S.furn=p.items.map(i=>clampItem({...i,id:nextId++}));
   S.parts=p.walls.map(w=>clampWall({id:nextId++,a:[...w.a],b:[...w.b],door:w.door?{...w.door}:null}));
   S.plan=p.id;S.edited=false;S.sel=null;
   S.sockets=Math.max(2,2*S.furn.filter(i=>i.t==='desk').length);S.lights=LIGHTS[S.size.id]||2;
-  $('plan-status').textContent=t.planApplied.replace('{id}',p.id);rebuild();say(p.id);
+  $('plan-status').textContent=(keep?t.planKept:t.planApplied).replace('{id}',p.id);rebuild();say(p.id);
 }
-function chooseEmpty(){resetInterior();resetItems();$('plan-status').textContent='';rebuild();}
+function chooseEmpty(){resetInterior();$('plan-status').textContent='';$('int-status').textContent='';rebuild();}
+function usePlanOpenings(){const p=PLANS.find(q=>q.id===S.plan);if(!p)return;planOpenings(p);$('plan-status').textContent=T().planApplied.replace('{id}',p.id);rebuild();}
+
+// ---------- Collisions: nothing may overlap another item or a partition ----------
+function blocked(o,ignore){
+  if(o.a){const r=wallRect(o);return S.furn.some(i=>i.id!==ignore&&hits(r,itemRect(i)));}
+  const r=itemRect(o),lay=layer(o.t);
+  return S.furn.some(i=>i.id!==ignore&&layer(i.t)===lay&&hits(r,itemRect(i)))||S.parts.some(w=>hits(r,wallRect(w)));
+}
+const moved=(o,dx,dy)=>o.a?clampWall({...o,a:[o.a[0]+dx,o.a[1]+dy],b:[o.b[0]+dx,o.b[1]+dy]}):clampItem({...o,x:o.x+dx,y:o.y+dy});
+function canMove(kind,id,dx,dy){
+  const o=findRoom(id);if(!o)return false;const m=moved(o,dx,dy);
+  // Also stop at the outer walls (wall-mounted units snap to a wall anyway).
+  const out=o.a?(m.a[0]!==o.a[0]+dx||m.a[1]!==o.a[1]+dy):(!FURN[o.t].wall&&(Math.abs(m.x-o.x-dx)>1||Math.abs(m.y-o.y-dy)>1));
+  return !out&&!blocked(m,id);
+}
+// Free spot nearest to the middle of the cabin, on a 10 cm grid.
+function freeItemSpot(it){
+  const L=LC(),D=DC(),c=[];
+  for(let x=MARGIN;x<=L-MARGIN;x+=10)for(let y=MARGIN;y<=D-MARGIN;y+=10)c.push([x,y]);
+  c.sort((p,q)=>Math.hypot(p[0]-L/2,p[1]-D/2)-Math.hypot(q[0]-L/2,q[1]-D/2));
+  for(const r of FURN[it.t].wall?[0]:[0,90])for(const [x,y] of c){const o=clampItem({...it,x,y,r});if(!blocked(o,it.id))return o;}
+}
 const findRoom=id=>S.furn.find(i=>i.id===id)||S.parts.find(w=>w.id===id);
 function moveRoom(kind,id,dx,dy){
-  const o=findRoom(id);if(!o)return;
+  const o=findRoom(id);if(!o||!canMove(kind,id,dx,dy))return;
   if(kind==='item'){o.x+=dx;o.y+=dy;clampItem(o);}else{o.a[0]+=dx;o.b[0]+=dx;o.a[1]+=dy;o.b[1]+=dy;clampWall(o);}
   S.sel=id;markEdited();rebuild();
 }
 function addFurn(t){
-  const n=S.furn.length%6,it=clampItem({id:nextId++,t,x:LC()/2+(n-3)*15,y:DC()/2+(n%2?15:-15),r:0});
-  S.furn.push(it);S.sel=it.id;markEdited();rebuild();say(T().f[t]);
+  const it=freeItemSpot({id:nextId++,t,x:LC()/2,y:DC()/2,r:0});
+  if(!it){$('int-status').textContent=T().noSpace;say(T().noSpace);return;}
+  $('int-status').textContent='';S.furn.push(it);S.sel=it.id;markEdited();rebuild();say(T().f[t]);
 }
 function addWall(){
-  const w=clampWall({id:nextId++,a:[Math.round(LC()/2),0],b:[Math.round(LC()/2),DC()],door:{at:150,w:80}});
-  S.parts.push(w);S.sel=w.id;markEdited();rebuild();say(T().f.wall);
+  const L=LC(),xs=[];for(let x=20;x<=L-20;x+=10)xs.push(x);xs.sort((p,q)=>Math.abs(p-L/2)-Math.abs(q-L/2));
+  for(const x of xs){
+    const w={id:nextId,a:[x,0],b:[x,DC()],door:{at:150,w:80}};
+    if(blocked(w)||S.parts.some(p=>Math.abs(p.a[0]-x)<40&&p.a[0]===p.b[0]))continue;
+    nextId++;S.parts.push(w);S.sel=w.id;$('int-status').textContent='';markEdited();rebuild();say(T().f.wall);return;
+  }
+  $('int-status').textContent=T().noWallSpace;say(T().noWallSpace);
 }
-function rotateSel(){const o=S.furn.find(i=>i.id===S.sel);if(!o||FURN[o.t].wall)return;o.r=(o.r||0)+90;clampItem(o);markEdited();rebuild();}
+function rotateSel(){
+  const o=S.furn.find(i=>i.id===S.sel);if(!o||FURN[o.t].wall)return;
+  // Rotate in place; if that overlaps something, try the nearest free spot within 40 cm.
+  const r=(o.r||0)+90;let best=null;
+  for(let k=0;k<=4&&!best;k++)for(let dx=-k*10;dx<=k*10&&!best;dx+=10)for(let dy=-k*10;dy<=k*10&&!best;dy+=10){
+    if(Math.max(Math.abs(dx),Math.abs(dy))!==k*10)continue;const c=clampItem({...o,r,x:o.x+dx,y:o.y+dy});if(!blocked(c,o.id))best=c;}
+  if(!best){$('int-status').textContent=T().noRotate;say(T().noRotate);return;}
+  Object.assign(o,best);$('int-status').textContent='';markEdited();rebuild();
+}
 function deleteSel(){const id=S.sel;if(id==null)return;S.furn=S.furn.filter(i=>i.id!==id);S.parts=S.parts.filter(w=>w.id!==id);S.sel=null;markEdited();rebuild();}
 function toggleInnerDoor(){
   const w=S.parts.find(p=>p.id===S.sel);if(!w)return;
@@ -206,6 +249,7 @@ function renderInterior(){
     $('sel-rot').hidden=isWall||!!FURN[sel.t].wall;$('sel-door').hidden=!isWall;
     if(isWall)$('sel-door').textContent=sel.door?t.removeDoorIn:t.addDoorIn;
   }
+  $('plan-openings').hidden=!(S.plan&&S.kept);$('plan-openings').textContent=t.planOpenings;
   $('n-sockets').textContent=S.sockets;$('n-lights').textContent=S.lights;
   const wet=S.furn.some(i=>WET.has(i.t)),note=$('wet-note');
   note.hidden=!wet||!S.delivery;note.textContent=S.delivery==='flatpack'?t.wetFlat:t.wetMono;
@@ -262,7 +306,7 @@ function renderItems(){
     li.querySelector('small').textContent=`${Math.round(spec.width*100)} × ${Math.round(spec.height*100)} cm · ${t.at} ${fmt(it.u)} m`;
     const [l,r,x]=li.querySelectorAll('button');l.setAttribute('aria-label',t.moveL);r.setAttribute('aria-label',t.moveR);x.setAttribute('aria-label',t.remove);
     l.addEventListener('click',()=>move(it,-1));r.addEventListener('click',()=>move(it,1));
-    x.addEventListener('click',()=>{S.items=S.items.filter(i=>i!==it);markEdited();rebuild();});
+    x.addEventListener('click',()=>{S.items=S.items.filter(i=>i!==it);S.openEdited=true;markEdited();rebuild();});
     return li;
   }));
 }
@@ -299,12 +343,12 @@ const summaryText=()=>{
 // ---------- Actions ----------
 function move(it,dir){
   const [a,b]=span(it.wall);let u=it.u;
-  for(let k=0;k<60;k++){u=+(u+dir*.05).toFixed(3);if(u<a||u>b)return;if(Math.abs(u-it.u)>=STEP-1e-6&&fits(it.wall,it.type,u,it.id)){it.u=u;markEdited();rebuild();return;}}
+  for(let k=0;k<60;k++){u=+(u+dir*.05).toFixed(3);if(u<a||u>b)return;if(Math.abs(u-it.u)>=STEP-1e-6&&fits(it.wall,it.type,u,it.id)){it.u=u;S.openEdited=true;markEdited();rebuild();return;}}
 }
 function addItem(type){
   const u=freeSpot(S.wall,type),t=T();
   if(u===undefined){$('add-status').textContent=t.noRoom.replace('{wall}',t.walls[S.wall].toLowerCase());return;}
-  $('add-status').textContent='';S.items.push({id:nextId++,wall:S.wall,type,u});markEdited();rebuild();
+  $('add-status').textContent='';S.items.push({id:nextId++,wall:S.wall,type,u});S.openEdited=true;markEdited();rebuild();
 }
 function selectWall(w,{look=true}={}){
   S.wall=w;$('add-status').textContent='';if(S.step!==OPEN)setStep(OPEN,{look:false});else rebuild();
@@ -376,7 +420,7 @@ $('t-dims').addEventListener('click',()=>{S.dims=!S.dims;$('t-dims').setAttribut
 $('t-3d').addEventListener('click',()=>scene?.look(35,18));
 $('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
-$('add-wall').addEventListener('click',addWall);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
+$('add-wall').addEventListener('click',addWall);$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
 for(const [id,key,d] of [['sockets-m','sockets',-1],['sockets-p','sockets',1],['lights-m','lights',-1],['lights-p','lights',1]])
   $(id).addEventListener('click',()=>{S[key]=clamp(S[key]+d,0,20);markEdited();rebuild();});
 document.addEventListener('keydown',e=>{
@@ -396,11 +440,12 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=5');
+  const {ContainerScene}=await import('./scene.js?v=6');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};
   scene.onRoomMove=(kind,id,dx,dy)=>moveRoom(kind,id,dx,dy);
+  scene.canMove=canMove;
   applyLang();scene.look(80,30,{instant:true});requestAnimationFrame(()=>scene.look(35,18));
   $('loading').hidden=true;
 }catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;$('err-detail').textContent=String(err&&err.message||err).slice(0,300);applyLang();}

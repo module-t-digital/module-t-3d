@@ -5,7 +5,7 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {CSS2DRenderer,CSS2DObject} from './vendor/CSS2DRenderer.js';
 import {ITEMS} from './config.js';
-import {FURN} from './plans.js?v=1';
+import {FURN} from './plans.js?v=2';
 
 const POST=0.16,BASE=0.22,TOP=0.22,INSET=0.035,PANEL_T=0.06,RIB=0.25;
 
@@ -335,6 +335,11 @@ export class ContainerScene{
     const p=new THREE.Vector3();if(!this.floorHit(e).ray.intersectPlane(g.plane,p))return;
     const snap=v=>Math.round(v*20)/20;let dx=snap(p.x-g.start.x),dz=snap(p.z-g.start.z);
     if(g.axis==='x')dz=0;if(g.axis==='z')dx=0;
+    // Stop at obstacles: try the full move, then sliding along one axis, else stay at the last free position.
+    if(this.canMove){
+      const ok=(x,z)=>this.canMove(g.kind,g.id,Math.round(x*100),Math.round(z*100));
+      if(!ok(dx,dz)){if(ok(dx,g.dz||0))dz=g.dz||0;else if(ok(g.dx||0,dz))dx=g.dx||0;else return;}
+    }
     g.obj.position.set(g.orig.x+dx,g.orig.y,g.orig.z+dz);g.dx=dx;g.dz=dz;
   }
   dragEnd(e){

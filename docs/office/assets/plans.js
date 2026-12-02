@@ -25,17 +25,18 @@ export const FURN = {
 
 const mirror=(L,list)=>list.map(i=>({...i,x:L-i.x,r:i.r===90?270:i.r===270?90:i.r}));
 // One office: side cabinet, desk with the user on the outer side, chair, optional visitor chair.
-const office=(cx,dx,cy=30,dy=85,cw=75,vx)=>[
-  {t:'cabinet',x:cx,y:cy,r:0,w:cw},{t:'desk',x:dx,y:dy,r:270},{t:'chair',x:cx-4,y:100,r:90},
+// The cabinet sits flush against the user side of the desk (cx is only a hint from the drawing).
+const office=(cx,dx,cy=30,dy=85,cw=75,vx)=>{const w=Math.min(cw,dx-50);return [
+  {t:'cabinet',x:dx-40-w/2,y:cy,r:0,w},{t:'desk',x:dx,y:dy,r:270},{t:'chair',x:dx-40-w/2-4,y:100,r:90},
   ...(vx?[{t:'visitor',x:vx,y:38,r:270}]:[])
-];
+];};
 
 export const PLANS = [
   // ---------- 300 × 240 ----------
   {id:'OC-A3000.1', size:'3000', en:'Office with U-shaped workstation', tr:'U tipi çalışma alanlı ofis',
     openings:[['front','door',0.67],['left','window',1.2]],
     walls:[],
-    items:[{t:'desk',x:188,y:85,r:90},{t:'cabinet',x:261,y:30,r:0,w:70},{t:'chair',x:258,y:95,r:270},{t:'visitor',x:100,y:38,r:90}]},
+    items:[{t:'desk',x:188,y:85,r:90},{t:'cabinet',x:259,y:30,r:0,w:60},{t:'chair',x:258,y:95,r:270},{t:'visitor',x:100,y:38,r:90}]},
 
   // ---------- 600 × 240 ----------
   {id:'OC-A6000.1', size:'6000', en:'Two large facing workstations', tr:'Karşılıklı iki büyük çalışma alanı',
@@ -45,7 +46,7 @@ export const PLANS = [
   {id:'OC-A6000.2', size:'6000', en:'Two independent offices', tr:'İki bağımsız ofis',
     openings:[['front','door',0.68],['front','door',5.32],['left','window',1.2],['right','window',1.2]],
     walls:[{a:[300,0],b:[300,240]}],
-    items:(()=>{const l=[{t:'desk',x:186,y:85,r:90},{t:'cabinet',x:262,y:30,r:0,w:75},{t:'chair',x:260,y:100,r:270},
+    items:(()=>{const l=[{t:'desk',x:186,y:85,r:90},{t:'cabinet',x:262,y:30,r:0,w:68},{t:'chair',x:260,y:100,r:270},
       {t:'visitor',x:45,y:32,r:0},{t:'visitor',x:110,y:32,r:0}];return [...l,...mirror(600,l)];})()},
   {id:'OC-A6000.3', size:'6000', en:'Two offices and central kitchenette', tr:'İki ofis ve ortada mutfak',
     openings:[['front','window',0.8],['front','door',3.0],['front','window',5.2],['back','window',3.0]],
@@ -59,17 +60,17 @@ export const PLANS = [
   {id:'OC-20', size:'6000', en:'Office with kitchenette and WC', tr:'Mutfaklı ve WC\'li ofis',
     openings:[['front','window',0.8],['front','door',2.1],['front','window',3.4],['right','wcwindow',1.86]],
     walls:[{a:[455,0],b:[455,105]},{a:[455,105],b:[600,105],door:{at:90,w:60}}],
-    items:[...office(50,118,35,88,70,190),{t:'kitchen',x:428,y:55,r:270,w:100,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:578,y:50,r:270}]},
+    items:[...office(50,118,35,88,70,190),{t:'kitchen',x:424,y:55,r:270,w:100,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:578,y:50,r:270}]},
   {id:'OC-21', size:'6000', en:'Shared workspace and sanitary', tr:'Ortak çalışma alanı ve WC',
     openings:[['front','window',0.8],['front','door',2.33],['front','window',3.7],['back','wcwindow',0.92],['right','door',1.74]],
     walls:[{a:[460,0],b:[460,120]},{a:[460,120],b:[600,120]}],
-    items:[{t:'cabinet',x:45,y:30,r:0,w:68},{t:'desk',x:115,y:85,r:270},{t:'chair',x:44,y:100,r:90},
-      {t:'desk',x:187,y:85,r:90},{t:'cabinet',x:256,y:30,r:0,w:65},{t:'chair',x:258,y:100,r:270},
+    items:[{t:'cabinet',x:45,y:30,r:0,w:68},{t:'desk',x:115,y:85,r:270,d:72},{t:'chair',x:44,y:100,r:90},
+      {t:'desk',x:187,y:85,r:90,d:72},{t:'cabinet',x:256,y:30,r:0,w:65},{t:'chair',x:258,y:100,r:270},
       {t:'kitchen',x:563,y:178,r:270,w:105,d:55},{t:'wc',x:505,y:38,r:0},{t:'basin',x:560,y:98,r:180}]},
   {id:'OC-22', size:'6000', en:'Dual office with central sanitary unit', tr:'Ortada WC\'li çift ofis',
     openings:[['front','door',0.71],['front','door',5.29],['left','window',1.2],['right','window',1.2],['back','wcwindow',3.0]],
     walls:[{a:[247,0],b:[247,240],door:{at:171,w:80}},{a:[353,0],b:[353,240],door:{at:171,w:80}},{a:[247,120],b:[353,120],door:{at:53,w:60}}],
-    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:300,y:38,r:0},{t:'basin',x:333,y:78,r:270}]},
+    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:78,r:270}]},
   {id:'OC-23', size:'6000', en:'Open plan office with two workstations', tr:'İki çalışma alanlı açık ofis',
     openings:[['left','window',1.18],['right','door',0.74]],
     walls:[],
@@ -77,12 +78,12 @@ export const PLANS = [
   {id:'OC-24', size:'6000', en:'Dual office with central entrance and WC', tr:'Ortada giriş ve WC\'li çift ofis',
     openings:[['front','window',0.8],['front','door',3.0],['front','window',5.2],['back','wcwindow',3.0]],
     walls:[{a:[247,0],b:[247,240],door:{at:171,w:80}},{a:[353,0],b:[353,240],door:{at:171,w:80}},{a:[247,120],b:[353,120],door:{at:53,w:60}}],
-    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:300,y:38,r:0},{t:'basin',x:333,y:78,r:270}]},
+    items:[...office(45,117,30,85,75,190),...mirror(600,office(45,117,30,85,75,190)),{t:'wc',x:290,y:38,r:0},{t:'basin',x:330,y:78,r:270}]},
   {id:'OC-25', size:'6000', en:'Dual office with WC and kitchenette', tr:'WC ve mutfaklı çift ofis',
     openings:[['front','door',0.7],['front','window',3.0],['front','door',5.3],['left','window',0.91],['right','window',1.53],['back','wcwindow',3.0]],
     walls:[{a:[215,0],b:[215,240],door:{at:142,w:60}},{a:[385,0],b:[385,240],door:{at:142,w:60}},{a:[215,100],b:[385,100],door:{at:35,w:60}}],
     items:[...office(52,117,33,85,65),...mirror(600,office(52,117,33,85,65)),
-      {t:'wc',x:349,y:40,r:0},{t:'basin',x:275,y:25,r:0},{t:'kitchen',x:335,y:210,r:180,w:100,d:45}]},
+      {t:'wc',x:349,y:40,r:0},{t:'basin',x:275,y:25,r:0},{t:'kitchen',x:331,y:210,r:180,w:100,d:45}]},
 
   // ---------- 1000 × 240 ----------
   {id:'OC-A10000.1', size:'10000', en:'Open office with six workstations', tr:'6 kişilik açık ofis',
@@ -100,8 +101,8 @@ export const PLANS = [
     openings:[['front','door',1.45],['front','window',2.98],['front','door',4.25],['front','door',5.75],['front','window',7.02],['front','door',8.5],
       ['left','window',1.2],['right','window',1.2]],
     walls:[{a:[220,0],b:[220,240]},{a:[500,0],b:[500,240]},{a:[780,0],b:[780,240]}],
-    items:(()=>{const l=[{t:'cabinet',x:35,y:40,r:90,w:65,d:50},{t:'desk',x:85,y:110,r:180,w:140,d:75},{t:'chair',x:95,y:40,r:0},
-      {t:'cabinet',x:250,y:40,r:90,w:65,d:50},{t:'desk',x:300,y:110,r:180,w:145,d:75},{t:'chair',x:310,y:40,r:0}];return [...l,...mirror(1000,l)];})()},
+    items:(()=>{const l=[{t:'cabinet',x:35,y:40,r:90,w:65,d:50},{t:'desk',x:85,y:115,r:180,w:140,d:75},{t:'chair',x:95,y:40,r:0},
+      {t:'cabinet',x:250,y:40,r:90,w:65,d:50},{t:'desk',x:300,y:115,r:180,w:145,d:75},{t:'chair',x:310,y:40,r:0}];return [...l,...mirror(1000,l)];})()},
   {id:'OC-16', size:'10000', en:'Four workstations and WC', tr:'4 çalışma alanı ve WC',
     openings:[['front','window',1.11],['front','window',3.6],['front','door',6.4],['back','wcwindow',0.61]],
     walls:[{a:[885,0],b:[885,240],door:{at:181,w:70}}],
@@ -109,7 +110,22 @@ export const PLANS = [
       {t:'cabinet',x:283,y:30,r:0,w:63},{t:'desk',x:350,y:85,r:270,w:150,d:72},{t:'chair',x:279,y:100,r:90},
       {t:'desk',x:531,y:85,r:90,w:150,d:72},{t:'cabinet',x:601,y:30,r:0,w:66},{t:'chair',x:604,y:100,r:270},
       {t:'desk',x:748,y:85,r:90,w:150,d:72},{t:'cabinet',x:818,y:30,r:0,w:66},{t:'chair',x:817,y:100,r:270},
-      {t:'wc',x:939,y:40,r:0},{t:'basin',x:972,y:96,r:270}]}
+      {t:'wc',x:939,y:40,r:0},{t:'basin',x:972,y:100,r:270}]}
 ];
 
 export const WET = new Set(['wc','basin','shower','kitchen']);
+
+// ---------- Collision helpers (plan centimetres) ----------
+export const WALL_T=6;
+// Axis-aligned footprint of an item: [x0,y0,x1,y1].
+export function itemRect(it){
+  const sp=FURN[it.t],w=it.w||sp.w,d=it.d||sp.d,[fw,fd]=(it.r||0)%180?[d,w]:[w,d];
+  return [it.x-fw/2,it.y-fd/2,it.x+fw/2,it.y+fd/2];
+}
+export function wallRect(w){
+  const h=WALL_T/2;return [Math.min(w.a[0],w.b[0])-h,Math.min(w.a[1],w.b[1])-h,Math.max(w.a[0],w.b[0])+h,Math.max(w.a[1],w.b[1])+h];
+}
+// True if the rectangles overlap by more than `tol` cm in both directions (touching is allowed).
+export const hits=(a,b,tol=1)=>Math.min(a[2],b[2])-Math.max(a[0],b[0])>tol&&Math.min(a[3],b[3])-Math.max(a[1],b[1])>tol;
+// Wall-mounted units hang above the furniture: they only collide with partitions and with each other.
+export const layer=t=>FURN[t].wall?'wall':'floor';

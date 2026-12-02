@@ -20,9 +20,9 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - 1000'lük varsayılan yerleşim plana göre: ön duvarda 3 pencere + 1 kapı.
 
 ## Akış
-1 Teslimat (flatpack/monoblok, seçilmeden ilerlenmez) → 2 Ölçü → 3 Renk (şase ve panel ayrı) → 4 Açıklıklar (duvar seç, kapı/pencere/klima/WC penceresi ekle, ‹ › kaydır, × sil; çakışma kontrolü) → 5 İç mekân → 6 Özet → teklif.
+1 Teslimat (flatpack/monoblok, seçilmeden ilerlenmez) → 2 Ölçü → 3 Renk (şase ve panel ayrı) → 4 İç mekân → 5 Açıklıklar (duvar seç, kapı/pencere/klima/WC penceresi ekle, ‹ › kaydır, × sil; çakışma kontrolü) → 6 Özet → teklif.
 
-İç mekân (2 Aralık 2026): çatı gizlenir, üstten bakılır. Plan kartı seçilince kapı/pencereler plandaki yerlerine gelir (kullanıcı kararı) ve 4. adımda değiştirilebilir; sonradan yapılan her değişiklik planı "düzenlendi" yapar. Mobilya ve bölmeler sürüklenir (5 cm adım), seçilen öğe döndürülür/silinir (R, Delete); bölmeye kapı eklenip kaldırılır; klima iç ünitesi en yakın duvara yapışır; priz ve LED sayısı sayaçla. Islak hacim varsa flatpack/monoblok tesisat notu çıkar. URL: `?plan=OC-22`.
+İç mekân (2 Aralık 2026): çatı gizlenir, üstten bakılır. Plan kartı seçilince kapı/pencereler plandaki yerlerine gelir ve 5. adımda değiştirilebilir. Kullanıcı kapı/pencereleri kendisi değiştirdiyse (S.openEdited) sonradan seçilen plan dış cepheye dokunmaz; "Kapı ve pencereleri de plana göre yerleştir" düğmesi çıkar (kullanıcı isteği: dış cephe habersiz değişmesin); sonradan yapılan her değişiklik planı "düzenlendi" yapar. Mobilya ve bölmeler sürüklenir (5 cm adım), seçilen öğe döndürülür/silinir (R, Delete); bölmeye kapı eklenip kaldırılır; klima iç ünitesi en yakın duvara yapışır; priz ve LED sayısı sayaçla. Islak hacim varsa flatpack/monoblok tesisat notu çıkar. URL: `?plan=OC-22`.
 
 ## Açık işler
 - Teklif formu: `office/apps-script.gs` kullanıcı tarafından yayınlanıp URL `QUOTE_ENDPOINT`'e yazılınca form sayfa içinde açılır; şu an boş → seçimleri kopyalayıp module-t.co.uk/contact/ açar.
@@ -30,7 +30,7 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - İç mekân plan konumları çizimden okunarak yaklaşık girildi. Sitede adı olmayan planların (OC-10, 11, 16, 20, 24, 25, OC-A10000.1) adlarını ben verdim. W02 OC-10'da "600/600" olabilir, 600×400 alındı. Kapı D01 845×1960 sitede (OC-A6000.3 sayfası) teyit edildi.
 - Dışarıda kalanlar: 1170×240 (OC-A11700.2, OC-17/18/19), çift modül (OC-12..15, 26, 27), iki katlı bina. Kullanıcı 1170'i şimdilik istemedi.
 - Sitede dış boya RAL 9002 gri yazıyor; konfigüratörde ilk renk "Gri beyaz (RAL 9002)" — teyit edilebilir.
-- Mobilyada çakışma kontrolü yok (bilerek); sadece konteyner sınırına kenetleniyor.
+- Çakışma yasak (kullanıcı isteği): eşya başka eşyanın veya bölmenin üstüne gelemez (plans.js itemRect/wallRect/hits). Ekleme en yakın boş yere yapılır, yer yoksa uyarı; sürükleme engelde durur/kayar; döndürme ve bölme ekleme yer yoksa yapılmaz. Klima iç ünitesi yalnız bölmeler ve diğer klimalarla çakışır. Bölme–bölme çakışması kontrol edilmez (T birleşimler yüzünden).
 - AR yok; mobil cihazda gerçek test yapılmadı.
 
 ## Kullanıcı tercihleri

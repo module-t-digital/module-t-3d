@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=4">
+<link rel="stylesheet" href="./assets/style.css?v=5">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -18,7 +18,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=5"></script>
+<script type="module" src="./assets/app.js?v=6"></script>
 </head>
 <body>
 <main class="app">
@@ -71,8 +71,8 @@
         <button class="step active" data-step="0"><b>1</b><span data-i18n="stDelivery">Delivery</span></button>
         <button class="step" data-step="1"><b>2</b><span data-i18n="stSize">Size</span></button>
         <button class="step" data-step="2"><b>3</b><span data-i18n="stColour">Colour</span></button>
-        <button class="step" data-step="3"><b>4</b><span data-i18n="stOpenings">Openings</span></button>
-        <button class="step" data-step="4"><b>5</b><span data-i18n="stInterior">Interior</span></button>
+        <button class="step" data-step="3"><b>4</b><span data-i18n="stInterior">Interior</span></button>
+        <button class="step" data-step="4"><b>5</b><span data-i18n="stOpenings">Openings</span></button>
         <button class="step" data-step="5"><b>6</b><span data-i18n="stSummary">Summary</span></button>
       </div>
 
@@ -106,7 +106,7 @@
         <small data-i18n="colourNote">Other RAL colours on request. Screen colours are indicative.</small>
       </section>
 
-      <section class="step-panel" data-panel="3" hidden>
+      <section class="step-panel" data-panel="4" hidden>
         <h2><span data-i18n="openTitle">Doors, windows and air conditioning</span></h2>
         <div class="wall-tabs" id="wall-tabs" role="group"></div>
         <div class="add-row">
@@ -119,10 +119,12 @@
         <ul class="item-list" id="item-list"></ul>
       </section>
 
-      <section class="step-panel" data-panel="4" hidden>
+      <section class="step-panel" data-panel="3" hidden>
         <h2 data-i18n="intTitle">Interior layout</h2>
         <div class="field"><span data-i18n="intPlans">Start from a standard plan</span><div class="plan-list" id="plan-list"></div></div>
         <p class="status ok" id="plan-status" role="status" aria-live="polite"></p>
+        <button class="btn" id="plan-openings" hidden>Also place doors and windows as on the plan</button>
+        <p class="status warn" id="int-status" role="status" aria-live="polite"></p>
         <div class="sel-bar" id="sel-bar" hidden>
           <b id="sel-name"></b>
           <button class="btn" id="sel-rot"><span aria-hidden="true">↻</span> <span data-i18n="rotate">Rotate</span></button>
