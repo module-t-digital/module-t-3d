@@ -18,10 +18,11 @@ export const SIZES = [
 ];
 
 // Opening and fitting types. bottom = height of the lower edge above the ground.
-// D01 and W01 follow the OC-A10000.1 plan (845 × 1960 mm door, 970 × 1200 mm window).
+// D01 and W01 follow the catalogue plans (845 × 1960 mm door, 970 × 1200 mm window); W02 is the small WC window (600 × 400 mm).
 export const ITEMS = {
   door:  {code:'D01', width:0.845, height:1.96, bottom:0.22, opening:true},
   window:{code:'W01', width:0.97,  height:1.20, bottom:1.12, opening:true},
+  wcwindow:{code:'W02', width:0.60, height:0.40, bottom:1.92, opening:true},
   ac:    {code:'AC',  width:0.80,  height:0.55, bottom:0.55, opening:false}
 };
 

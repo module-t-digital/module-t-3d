@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=3">
+<link rel="stylesheet" href="./assets/style.css?v=4">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -18,7 +18,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=4"></script>
+<script type="module" src="./assets/app.js?v=5"></script>
 </head>
 <body>
 <main class="app">
@@ -54,7 +54,7 @@
           <button data-wall="left" data-i18n="wLeft">Left</button>
         </div>
         <div class="pack-label" id="pack-label" hidden></div>
-        <p class="hint" data-i18n="hint">Drag to rotate · tap a wall to select it</p>
+        <p class="hint" id="hint">Drag to rotate · tap a wall to select it</p>
         <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
         <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p><code id="err-detail"></code></div>
       </div>
@@ -72,7 +72,8 @@
         <button class="step" data-step="1"><b>2</b><span data-i18n="stSize">Size</span></button>
         <button class="step" data-step="2"><b>3</b><span data-i18n="stColour">Colour</span></button>
         <button class="step" data-step="3"><b>4</b><span data-i18n="stOpenings">Openings</span></button>
-        <button class="step" data-step="4"><b>5</b><span data-i18n="stSummary">Summary</span></button>
+        <button class="step" data-step="4"><b>5</b><span data-i18n="stInterior">Interior</span></button>
+        <button class="step" data-step="5"><b>6</b><span data-i18n="stSummary">Summary</span></button>
       </div>
 
       <section class="step-panel" data-panel="0">
@@ -112,12 +113,54 @@
           <button class="add" data-add="door"><b>+</b> <span data-i18n="addDoor">Door</span></button>
           <button class="add" data-add="window"><b>+</b> <span data-i18n="addWindow">Window</span></button>
           <button class="add" data-add="ac"><b>+</b> <span data-i18n="addAc">Air con</span></button>
+          <button class="add" data-add="wcwindow"><b>+</b> <span data-i18n="addSmallWin">WC window</span></button>
         </div>
         <p class="status warn" id="add-status" role="status" aria-live="polite"></p>
         <ul class="item-list" id="item-list"></ul>
       </section>
 
       <section class="step-panel" data-panel="4" hidden>
+        <h2 data-i18n="intTitle">Interior layout</h2>
+        <div class="field"><span data-i18n="intPlans">Start from a standard plan</span><div class="plan-list" id="plan-list"></div></div>
+        <p class="status ok" id="plan-status" role="status" aria-live="polite"></p>
+        <div class="sel-bar" id="sel-bar" hidden>
+          <b id="sel-name"></b>
+          <button class="btn" id="sel-rot"><span aria-hidden="true">↻</span> <span data-i18n="rotate">Rotate</span></button>
+          <button class="btn" id="sel-door">Add door</button>
+          <button class="btn del" id="sel-del"><span aria-hidden="true">×</span> <span data-i18n="remove">Remove</span></button>
+        </div>
+        <small data-i18n="intHint">Drag furniture and partitions to move them. Tap an item to rotate or remove it.</small>
+        <div class="field"><span data-i18n="grpFurniture">Furniture</span>
+          <div class="add-row furn-row">
+            <button class="add" data-furn="desk"><b>+</b> <span>Desk</span></button>
+            <button class="add" data-furn="chair"><b>+</b> <span>Office chair</span></button>
+            <button class="add" data-furn="visitor"><b>+</b> <span>Visitor chair</span></button>
+            <button class="add" data-furn="cabinet"><b>+</b> <span>Side cabinet</span></button>
+            <button class="add" data-furn="sofa"><b>+</b> <span>Sofa</span></button>
+            <button class="add" data-furn="ctable"><b>+</b> <span>Coffee table</span></button>
+            <button class="add" data-furn="mtable"><b>+</b> <span>Meeting table</span></button>
+          </div></div>
+        <div class="field"><span data-i18n="grpSanitary">Sanitary and kitchen</span>
+          <div class="add-row furn-row">
+            <button class="add" data-furn="wc"><b>+</b> <span>WC</span></button>
+            <button class="add" data-furn="basin"><b>+</b> <span>Washbasin</span></button>
+            <button class="add" data-furn="shower"><b>+</b> <span>Shower tray</span></button>
+            <button class="add" data-furn="kitchen"><b>+</b> <span>Kitchenette</span></button>
+          </div></div>
+        <div class="field"><span data-i18n="grpServices">Partitions and services</span>
+          <div class="add-row furn-row">
+            <button class="add" id="add-wall"><b>+</b> <span data-i18n="addWall">Partition wall</span></button>
+            <button class="add" data-furn="acin"><b>+</b> <span>AC indoor unit</span></button>
+          </div>
+          <div class="steppers">
+            <div class="stepper"><span data-i18n="sockets">Sockets</span><button class="icon" id="sockets-m" aria-label="−">−</button><output id="n-sockets">2</output><button class="icon" id="sockets-p" aria-label="+">+</button></div>
+            <div class="stepper"><span data-i18n="lights">LED lights</span><button class="icon" id="lights-m" aria-label="−">−</button><output id="n-lights">2</output><button class="icon" id="lights-p" aria-label="+">+</button></div>
+          </div></div>
+        <p class="note" id="wet-note" hidden></p>
+        <small data-i18n="planNote">Layouts are taken from the Module-T catalogue plans; positions are approximate.</small>
+      </section>
+
+      <section class="step-panel" data-panel="5" hidden>
         <h2 data-i18n="summaryTitle">Your office container</h2>
         <dl class="summary-list" id="summary-list"></dl>
       </section>
