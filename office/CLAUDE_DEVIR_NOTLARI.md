@@ -7,6 +7,7 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 ## Mimari
 - three.js r170 (yerel, `docs/office/assets/vendor/`), model GLB değil; `scene.js` konteyneri koddan üretir.
 - `config.js`: ölçüler, kapı/pencere/klima tipleri, renkler, QUOTE_ENDPOINT, CONTACT_URL. Yeni ölçü = tek satır.
+- Flatpack katlıyken duvarlar boşluksuz düz panel (`solid` grubu); kapı/pencere/klima (`open` grubu) yalnızca tamamen açılınca görünür.
 - `app.js`: 5 adım + EN/TR metinler. `scene.js`: 3D, duvar boşlukları, ölçü çizgileri, flatpack animasyonu (base/mid/top katmanları).
 - index.html'deki küçük script: 3D açılamazsa 25 sn içinde hata nedenini gösterir.
 
