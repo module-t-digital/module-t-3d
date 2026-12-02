@@ -41,3 +41,6 @@ temsili ürün görselleştirmesidir; üretim/sertifika beyanı üretme.
 - GLB indirme düğmesi kaldırıldı; PNG görüntü indirme duruyor.
 - Yayın klasörü dist/ yerine docs/sn24/ (GitHub Pages). Gömme kodu: EMBED.html. Sayfa yüksekliğini postMessage ile bildirir.
 - Seçeneklerin hepsinin gerçekten satılıp satılmadığı henüz teyit edilmedi.
+- (v2.1) Bilgi noktaları varsayılan olarak sadece kırmızı nokta; dokununca etiket+kart açılır, tekrar dokununca kapanır. "Tüm etiketleri göster" düğmesi hepsini açar/kapatır.
+- (v2.1) Ölçek figürünün üstünde "İnsan · 1,75 m" etiketi. 360° düğmesi kaldırıldı.
+- (v2.1) Renk seçimi çerçeve, köşe dikmeleri, çatı ve panel derzlerini de boyar ("Kabin rengi").

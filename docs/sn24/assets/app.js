@@ -1,14 +1,14 @@
-import {PARTS} from './technical-data.js?v=20';
+import {PARTS} from './technical-data.js?v=21';
 
 // ---------- Text (EN / TR) ----------
 const STR={
   en:{eyebrow:'Sanitary cabins',subtitle:'Single toilet cabin',quote:'Get a quote',tab3d:'3D view',tabPhotos:'Photos',tabPlan:'Floor plan',
     snapshot:'Download image',fullscreen:'Full screen',ar:'View in your space',doorOpen:'Open door',doorClose:'Close door',
-    vExterior:'Exterior',vFront:'Front',vSide:'Side',vInterior:'Interior',hint:'Drag to rotate · click the door or the red points',
+    vExterior:'Exterior',vFront:'Front',vSide:'Side',vInterior:'Interior',hint:'Drag to rotate · tap the door or a red point',
     kicker:'Specification',loading:'Loading 3D model',errTitle:'The 3D view could not be opened.',errText:'You can still see the photos and the floor plan.',retry:'Try again',
-    tDims:'Dimensions',tPoints:'Info points',tFigure:'Scale figure',reset:'Reset view',
+    tDims:'Dimensions',tPoints:'Show all labels',tFigure:'Scale figure',figLabel:'Person',figHeight:'1.75 m',reset:'Reset view',
     sWidth:'Width',sDepth:'Depth',sHeight:'Height',sArea:'Floor area',stStructure:'Structure',stSanitary:'Sanitary',stExtras:'Extras',
-    fWall:'Wall panel',fInsulation:'Insulation core',fFloor:'Floor finish',fColour:'Panel and door colour',
+    fWall:'Wall panel',fInsulation:'Insulation core',fFloor:'Floor finish',fColour:'Cabin colour',
     colourNote:'Standard RAL 9002. Other colours on request; screen colours are indicative.',
     fWC:'WC type',fBasin:'Washbasin',fVanity:'Under-basin cabinet',fAccessories:'Mirror, soap dispenser, roll holder',
     fFan:'Extractor fan',fBoiler:'Water heater',fConvector:'Convector heater',fExtLight:'Round exterior LED light',
@@ -22,11 +22,11 @@ const STR={
     ready:'3D model ready.',summaryTitle:'MODULE-T UK — SN-24 TOILET CABIN'},
   tr:{eyebrow:'Sanitasyon kabinleri',subtitle:'Tek WC kabini',quote:'Teklif al',tab3d:'3D görünüm',tabPhotos:'Fotoğraflar',tabPlan:'Teknik plan',
     snapshot:'Görseli indir',fullscreen:'Tam ekran',ar:'Kendi alanında gör',doorOpen:'Kapıyı aç',doorClose:'Kapıyı kapat',
-    vExterior:'Dış',vFront:'Ön',vSide:'Yan',vInterior:'İç mekân',hint:'Döndürmek için sürükle · kapıya veya kırmızı noktalara tıkla',
+    vExterior:'Dış',vFront:'Ön',vSide:'Yan',vInterior:'İç mekân',hint:'Döndürmek için sürükle · kapıya veya kırmızı noktaya dokun',
     kicker:'Teknik bilgi',loading:'3D model yükleniyor',errTitle:'3D görünüm açılamadı.',errText:'Fotoğrafları ve teknik planı yine de inceleyebilirsin.',retry:'Yeniden dene',
-    tDims:'Ölçüler',tPoints:'Bilgi noktaları',tFigure:'Ölçek figürü',reset:'Görünümü sıfırla',
+    tDims:'Ölçüler',tPoints:'Tüm etiketleri göster',tFigure:'Ölçek figürü',figLabel:'İnsan',figHeight:'1,75 m',reset:'Görünümü sıfırla',
     sWidth:'Genişlik',sDepth:'Derinlik',sHeight:'Yükseklik',sArea:'Taban alanı',stStructure:'Yapı',stSanitary:'Tesisat',stExtras:'Ekstralar',
-    fWall:'Duvar paneli',fInsulation:'Yalıtım çekirdeği',fFloor:'Zemin kaplaması',fColour:'Panel ve kapı rengi',
+    fWall:'Duvar paneli',fInsulation:'Yalıtım çekirdeği',fFloor:'Zemin kaplaması',fColour:'Kabin rengi',
     colourNote:'Standart RAL 9002. Diğer renkler talebe göre; ekran renkleri temsilidir.',
     fWC:'WC türü',fBasin:'Lavabo',fVanity:'Lavabo altı dolabı',fAccessories:'Ayna, sabunluk, kağıtlık',
     fFan:'Ekstraktör fan',fBoiler:'Termosifon',fConvector:'Konvektör',fExtLight:'Yuvarlak dış LED',
@@ -43,7 +43,7 @@ const STR={
 // ---------- State ----------
 const $=id=>document.getElementById(id);
 const mv=$('viewer'),card=$('viewer-card');
-const S={lang:'en',ready:false,tab:'3d',view:'perspective',door:0,dims:false,points:true,figure:false,rotating:false,part:null,step:0,
+const S={lang:'en',ready:false,tab:'3d',view:'perspective',door:0,dims:false,allLabels:false,open:new Set(),figure:false,part:null,step:0,
   colour:'white',wall:50,insulation:'pu',floor:'pvc',wc:'classic',basin:'ceramic',vanity:false,accessories:true,fan:100,boiler:0,convector:0,extlight:false};
 const COLOURS={white:null,grey:'#bfc5c9',anthracite:'#3f474d'};
 const STEPS=['structure','sanitary','extras'];
@@ -67,6 +67,7 @@ function applyLang(){
   $('area').firstChild.textContent=S.lang==='tr'?'2,05':'2.05';
   document.querySelectorAll('.hotspot').forEach(b=>{b.querySelector('.label').textContent=PARTS[b.dataset.part].title[S.lang];});
   $('colour-name').value=t.colours[S.colour];
+  mv.querySelector('.fig-dim').lastChild.textContent=` · ${t.figHeight}`;
   if(S.part)openPart(S.part);updateSummary();
   try{localStorage.setItem('mt-lang',S.lang);}catch{}
 }
@@ -82,7 +83,7 @@ function createHotspots(){
     if(['wc','ventilation'].includes(key))p[2]+=off;
     b.dataset.position=p.map(v=>`${v}m`).join(' ');b.dataset.normal=part.normal.map(v=>`${v}m`).join(' ');
     b.innerHTML='<span class="dot"></span><span class="label"></span>';b.querySelector('.label').textContent=part.title[S.lang];
-    b.addEventListener('click',e=>{e.stopPropagation();inspect(key);});
+    b.addEventListener('click',e=>{e.stopPropagation();toggleLabel(key);});
     mv.append(b);
   }
 }
@@ -94,7 +95,7 @@ function updateHotspots(){
     let show=(interior?inside:outside).includes(key);
     if(part.option&&!S[part.option])show=false;
     if(key==='accessories'&&!S.accessories)show=false;
-    el.hidden=!S.points||!show;el.classList.toggle('selected',key===S.part);
+    el.hidden=!show;el.classList.toggle('open',S.open.has(key));el.classList.toggle('selected',key===S.part);
   });
 }
 function selectionFor(key){
@@ -112,9 +113,20 @@ function openPart(key){
   const rows=part.facts[S.lang].map(r=>[...r]);const sel=selectionFor(key);
   if(sel)rows.unshift([T().selected,sel,true]);
   for(const [a,b,mark] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=a;dd.textContent=b;if(mark)dt.className='sel';dl.append(dt,dd);}
-  $('info-card').hidden=false;updateHotspots();say(part.title[S.lang]);
+  S.open.add(key);$('info-card').hidden=false;updateHotspots();say(part.title[S.lang]);
 }
-function closePart(){S.part=null;$('info-card').hidden=true;updateHotspots();}
+function closePart(){if(S.part&&!S.allLabels)S.open.delete(S.part);S.part=null;$('info-card').hidden=true;updateHotspots();}
+// A red point opens its label and card on the first tap and closes them on the next.
+function toggleLabel(key){
+  if(S.open.has(key)){S.open.delete(key);if(S.part===key){S.part=null;$('info-card').hidden=true;}setAllLabels(false,true);updateHotspots();}
+  else inspect(key);
+}
+function setAllLabels(on,quiet=false){
+  S.allLabels=on;press('t-points',on);
+  if(quiet)return;
+  if(on){Object.keys(PARTS).forEach(k=>S.open.add(k));}else{S.open.clear();S.part=null;$('info-card').hidden=true;}
+  updateHotspots();
+}
 function inspect(key){
   const part=PARTS[key];if(!part||!S.ready)return;setTab('3d');
   if(part.inside&&S.view!=='interior')setView('interior',{keepPart:true});
@@ -129,7 +141,8 @@ function applyAppearance(){
     const name=m.name,base=originals.get(name);if(!base)continue;
     const pbr=m.pbrMetallicRoughness,rgba=[...base.rgba];let vis=rgba[3]>0||name.startsWith('opt:'),metal=base.metal,rough=base.rough;
     if(!name.startsWith('opt:'))vis=true;
-    if(colour&&(name.endsWith('Kapi kanadi')||/^panel:.*:(outer|cover)$/.test(name)))rgba.splice(0,3,...colour);
+    if(colour&&(name.endsWith('Kapi kanadi')||/^panel:.*:(outer|cover)$/.test(name)||['Beyaz celik cerceve','cut:front:frame','roof'].includes(name)))rgba.splice(0,3,...colour);
+    if(colour&&(/^panel:.*:seam$/.test(name)||name.endsWith('Kapi derzi')))rgba.splice(0,3,...colour.map(v=>Math.min(1,v*1.25+.01)));
     if(/^panel:.*:core$/.test(name))rgba.splice(0,3,...(S.insulation==='rockwool'?[.52,.55,.46]:[.80,.67,.32]));
     if(name==='Lavabo seramik'&&S.basin==='inox'){rgba.splice(0,3,.57,.60,.63);metal=.94;rough=.22;}
     if(S.view==='interior'&&(/^panel:(right|front):/.test(name)||name.startsWith('cut:')))vis=false;
@@ -159,7 +172,7 @@ function setDoor(open,animate=true){
 
 // ---------- Camera ----------
 function setView(view,{keepPart=false,restore=false}={}){
-  if(!S.ready||!VIEWS[view])return;S.view=view;setRotating(false);
+  if(!S.ready||!VIEWS[view])return;S.view=view;
   if(!keepPart&&!restore)closePart();
   if(view==='interior'&&!restore)setDoor(true,false);
   const [orbit,target]=S.figure&&view!=='interior'?FIGURE_VIEW:VIEWS[view];
@@ -168,11 +181,10 @@ function setView(view,{keepPart=false,restore=false}={}){
   document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   applyAppearance();say(T().viewNames[view]);
 }
-function setRotating(v){S.rotating=v;mv.autoRotate=v&&S.tab==='3d';press('t-rotate',v);}
 function setTab(tab){
   S.tab=tab;document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',String(on));});
   for(const n of ['3d','photos','plan'])$(`panel-${n}`).hidden=n!==tab;
-  $('toolbar').style.visibility=tab==='3d'?'visible':'hidden';mv.autoRotate=S.rotating&&tab==='3d';
+  $('toolbar').style.visibility=tab==='3d'?'visible':'hidden';
 }
 
 // ---------- Steps ----------
@@ -218,7 +230,7 @@ mv.addEventListener('load',()=>{
   setBusy(false);$('loading').hidden=true;
   if(firstLoad){firstLoad=false;requestAnimationFrame(()=>setView('perspective',{restore:true}));}
   else setView(S.view,{restore:true});
-  setDims(S.dims);say(T().ready);
+  setDims(S.dims);mv.querySelector('.fig-dim').hidden=!S.figure;say(T().ready);
 });
 mv.addEventListener('error',e=>fail(e.detail||e));
 mv.addEventListener('progress',e=>{$('progress-fill').style.width=`${Math.min(1,e.detail.totalProgress)*100}%`;});
@@ -232,7 +244,7 @@ mv.addEventListener('click',e=>{
   }
 });
 
-function setDims(v){S.dims=v;press('t-dims',v);mv.querySelectorAll('.dim').forEach(el=>{el.hidden=!v;});if(v&&S.points){S.points=false;press('t-points',false);closePart();updateHotspots();}}
+function setDims(v){S.dims=v;press('t-dims',v);mv.querySelectorAll('.dim:not(.fig-dim)').forEach(el=>{el.hidden=!v;});if(v&&S.open.size)setAllLabels(false);}
 
 // ---------- Wiring ----------
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;applyLang();}));
@@ -243,10 +255,9 @@ $('step-prev').addEventListener('click',()=>setStep(S.step-1));$('step-next').ad
 $('door-open').addEventListener('click',()=>setDoor(true));
 $('door-close').addEventListener('click',()=>{if(S.view==='interior')setView('perspective');setDoor(false);});
 $('t-dims').addEventListener('click',()=>setDims(!S.dims));
-$('t-points').addEventListener('click',()=>{S.points=!S.points;if(S.points&&S.dims)setDims(false);press('t-points',S.points);if(!S.points)closePart();updateHotspots();});
+$('t-points').addEventListener('click',()=>{const on=!S.allLabels;if(on&&S.dims)setDims(false);setAllLabels(on);});
 $('t-figure').addEventListener('click',()=>{if(!S.ready)return;S.figure=!S.figure;press('t-figure',S.figure);if(S.view==='interior')S.view='perspective';loadModel();});
-$('t-rotate').addEventListener('click',()=>setRotating(!S.rotating));
-$('reset').addEventListener('click',()=>{setTab('3d');setDims(false);S.points=true;press('t-points',true);if(S.figure){S.figure=false;press('t-figure',false);S.view='perspective';S.door=0;loadModel();return;}setView('perspective');setDoor(false);});
+$('reset').addEventListener('click',()=>{setTab('3d');setDims(false);setAllLabels(false);if(S.figure){S.figure=false;press('t-figure',false);S.view='perspective';S.door=0;loadModel();return;}setView('perspective');setDoor(false);});
 $('info-close').addEventListener('click',closePart);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePart();card.classList.remove('expanded');}});
 for(const [id,f] of [['zoom-in',.82],['zoom-out',1.2]])$(id).addEventListener('click',()=>{const o=mv.getCameraOrbit();mv.cameraOrbit=`${o.theta}rad ${o.phi}rad ${Math.max(2,Math.min(11,o.radius*f))}m`;});

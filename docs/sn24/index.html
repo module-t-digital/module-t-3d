@@ -8,10 +8,10 @@
 <title>SN-24 Toilet Cabin · 3D Viewer | Module-T UK</title>
 <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="./assets/sn24-w50.glb" as="fetch" crossorigin>
-<link rel="stylesheet" href="./assets/style.css?v=20">
+<link rel="stylesheet" href="./assets/style.css?v=21">
 <script>self.ModelViewerElement={meshoptDecoderLocation:'./assets/meshopt_decoder.js'};</script>
 <script type="module" src="./assets/model-viewer.min.js"></script>
-<script type="module" src="./assets/app.js?v=20"></script>
+<script type="module" src="./assets/app.js?v=21"></script>
 </head>
 <body>
 <main class="app">
@@ -54,6 +54,7 @@
             <div class="dim" slot="hotspot-dim-w" data-position="0m 0.02m 0.9m" data-normal="0m 0m 1m" hidden>143 cm</div>
             <div class="dim" slot="hotspot-dim-d" data-position="0.88m 0.02m 0m" data-normal="1m 0m 0m" hidden>143 cm</div>
             <div class="dim" slot="hotspot-dim-h" data-position="-0.72m 1.15m 0.72m" data-normal="0m 0m 1m" hidden>230 cm</div>
+            <div class="dim fig-dim" slot="hotspot-fig-h" data-position="-1.25m 1.86m 0.35m" data-normal="0m 1m 0m" hidden><span data-i18n="figLabel">Person</span> · 1.75 m</div>
           </model-viewer>
 
           <div class="door-actions" role="group">
@@ -95,9 +96,8 @@
 
       <div class="toolbar" id="toolbar">
         <button class="chip" id="t-dims" aria-pressed="false" data-i18n="tDims" disabled>Dimensions</button>
-        <button class="chip" id="t-points" aria-pressed="true" data-i18n="tPoints" disabled>Info points</button>
+        <button class="chip" id="t-points" aria-pressed="false" data-i18n="tPoints" disabled>Show all labels</button>
         <button class="chip" id="t-figure" aria-pressed="false" data-i18n="tFigure" disabled>Scale figure</button>
-        <button class="chip" id="t-rotate" aria-pressed="false" disabled>360°</button>
         <button class="link" id="reset" data-i18n="reset" disabled>Reset view</button>
       </div>
     </section>
@@ -123,7 +123,7 @@
           <select id="insulation" disabled><option value="pu" data-i18n="oPU">Polyurethane (PU)</option><option value="rockwool" data-i18n="oRock">Rock wool</option></select></label>
         <label class="field"><span data-i18n="fFloor">Floor finish</span>
           <select id="floor" disabled><option value="pvc" data-i18n="oPVC">Anti-slip PVC</option><option value="tiles" data-i18n="oTiles">Ceramic tiles</option></select></label>
-        <div class="field"><span><span data-i18n="fColour">Panel and door colour</span> · <output id="colour-name"></output></span>
+        <div class="field"><span><span data-i18n="fColour">Cabin colour</span> · <output id="colour-name"></output></span>
           <div class="swatches" role="group">
             <button class="swatch selected" data-colour="white" style="--c:#edf0f1" aria-pressed="true" disabled></button>
             <button class="swatch" data-colour="grey" style="--c:#bfc5c9" aria-pressed="false" disabled></button>
