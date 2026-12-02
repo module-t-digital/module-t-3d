@@ -20,4 +20,5 @@ Ayrıntılar ve onaylı kurallar: `sn24/CLAUDE_DEVIR_NOTLARI.md`.
 - Model tarayıcıda three.js ile koddan üretilir; GLB dosyası yoktur.
 - Teklif formu: `office/apps-script.gs` Apps Script olarak yayınlanıp adresi `QUOTE_ENDPOINT`'e yazılınca
   talepler e-postayla gelir. Adres boşken buton seçimleri kopyalayıp iletişim sayfasını açar.
-- Adres parametreleri: `?lang=tr`, `?size=3000|6000|10000`.
+- 1. adım teslimat tipi: Flatpack (müşteri kurar, uzaktan destek, tıra 10 adet, bağlantıları müşteri yapar) / Monoblok (monte ve tesisatlı gelir).
+- Adres parametreleri: `?lang=tr`, `?size=3000|6000|10000`, `?delivery=flatpack|monoblock`.

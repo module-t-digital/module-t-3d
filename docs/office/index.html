@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=2">
+<link rel="stylesheet" href="./assets/style.css?v=3">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -18,7 +18,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=2"></script>
+<script type="module" src="./assets/app.js?v=4"></script>
 </head>
 <body>
 <main class="app">
@@ -53,6 +53,7 @@
           <button data-wall="back" data-i18n="wBack">Back</button>
           <button data-wall="left" data-i18n="wLeft">Left</button>
         </div>
+        <div class="pack-label" id="pack-label" hidden></div>
         <p class="hint" data-i18n="hint">Drag to rotate · tap a wall to select it</p>
         <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
         <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p><code id="err-detail"></code></div>
@@ -60,32 +61,51 @@
       <div class="toolbar">
         <button class="chip" id="t-dims" aria-pressed="true" data-i18n="tDims">Dimensions</button>
         <button class="chip" id="t-3d" data-i18n="t3d">3D view</button>
+        <button class="chip" id="t-pack" aria-pressed="false" data-i18n="tPack" hidden>Show as delivered</button>
         <button class="link" id="reset" data-i18n="reset">Start again</button>
       </div>
     </section>
 
     <aside class="side">
       <div class="steps" role="tablist">
-        <button class="step active" data-step="0"><b>1</b><span data-i18n="stSize">Size</span></button>
-        <button class="step" data-step="1"><b>2</b><span data-i18n="stColour">Colour</span></button>
-        <button class="step" data-step="2"><b>3</b><span data-i18n="stOpenings">Openings</span></button>
-        <button class="step" data-step="3"><b>4</b><span data-i18n="stSummary">Summary</span></button>
+        <button class="step active" data-step="0"><b>1</b><span data-i18n="stDelivery">Delivery</span></button>
+        <button class="step" data-step="1"><b>2</b><span data-i18n="stSize">Size</span></button>
+        <button class="step" data-step="2"><b>3</b><span data-i18n="stColour">Colour</span></button>
+        <button class="step" data-step="3"><b>4</b><span data-i18n="stOpenings">Openings</span></button>
+        <button class="step" data-step="4"><b>5</b><span data-i18n="stSummary">Summary</span></button>
       </div>
 
       <section class="step-panel" data-panel="0">
+        <h2 data-i18n="delTitle">How should it arrive?</h2>
+        <div class="delivery" id="delivery">
+          <button class="del-card" data-delivery="flatpack" aria-pressed="false">
+            <span class="del-head"><span class="del-name">Flatpack</span><span class="del-tag" data-i18n="fpTag">Self-assembly</span></span>
+            <span class="del-sub" data-i18n="fpSub">Delivered flat, assembled on site by you</span>
+            <ul><li data-i18n="fp1">Up to 10 units on one lorry — lower transport cost</li><li data-i18n="fp2">You assemble it on site; our team can support you remotely</li><li data-i18n="fp3">Connection points are prepared at the factory; plumbing and electrical connections are made by you</li></ul>
+          </button>
+          <button class="del-card" data-delivery="monoblock" aria-pressed="false">
+            <span class="del-head"><span class="del-name" data-i18n="mbName">Monoblock</span><span class="del-tag" data-i18n="mbTag">Ready to use</span></span>
+            <span class="del-sub" data-i18n="mbSub">Delivered as one fully assembled unit</span>
+            <ul><li data-i18n="mb1">No assembly on site</li><li data-i18n="mb2">Electrics and plumbing installed at the factory</li><li data-i18n="mb3">Arrives ready to connect and use</li></ul>
+          </button>
+        </div>
+        <small data-i18n="delNote">All three standard sizes are available in both versions.</small>
+      </section>
+
+      <section class="step-panel" data-panel="1" hidden>
         <h2 data-i18n="sizeTitle">Choose a standard size</h2>
         <div class="size-list" id="size-list"></div>
         <small data-i18n="sizeNote">External height 260 cm. Each size starts with a typical door and window layout, which you can change in step 3.</small>
       </section>
 
-      <section class="step-panel" data-panel="1" hidden>
+      <section class="step-panel" data-panel="2" hidden>
         <h2 data-i18n="colourTitle">Colours</h2>
         <div class="field"><span><span data-i18n="cFrame">Frame and corners</span> · <output id="frame-name"></output></span><div class="swatches" id="frame-swatches"></div></div>
         <div class="field"><span><span data-i18n="cPanel">Wall panels and door</span> · <output id="panel-name"></output></span><div class="swatches" id="panel-swatches"></div></div>
         <small data-i18n="colourNote">Other RAL colours on request. Screen colours are indicative.</small>
       </section>
 
-      <section class="step-panel" data-panel="2" hidden>
+      <section class="step-panel" data-panel="3" hidden>
         <h2><span data-i18n="openTitle">Doors, windows and air conditioning</span></h2>
         <div class="wall-tabs" id="wall-tabs" role="group"></div>
         <div class="add-row">
@@ -97,7 +117,7 @@
         <ul class="item-list" id="item-list"></ul>
       </section>
 
-      <section class="step-panel" data-panel="3" hidden>
+      <section class="step-panel" data-panel="4" hidden>
         <h2 data-i18n="summaryTitle">Your office container</h2>
         <dl class="summary-list" id="summary-list"></dl>
       </section>

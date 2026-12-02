@@ -73,6 +73,7 @@ export class ContainerScene{
       this.camera.position.lerpVectors(this.anim.fromP,this.anim.toP,e);this.controls.target.lerpVectors(this.anim.fromT,this.anim.toT,e);
       if(t>=1)this.anim=null;
     }
+    if(this.packTarget!==undefined&&this.packT!==this.packTarget){const k=Math.min(1,(performance.now()-this.packT0)/1100);this.packT=this.packFrom+(this.packTarget-this.packFrom)*k;this.applyPack();}
     this.controls.update();this.renderer.render(this.scene,this.camera);this.labels.render(this.scene,this.camera);
   }
   // Move the camera smoothly. az in degrees (0 = front), el = elevation. With {wall}, frame that wall face-on.
@@ -85,7 +86,8 @@ export class ContainerScene{
       target=new THREE.Vector3(...f.o).addScaledVector(a,f.len/2);target.y=H*.48;
       wExt=f.len+1.4;hExt=H+1.4;
     }else{
-      target=new THREE.Vector3(0,H*.4,0);wExt=Math.hypot(L,D)+.8;hExt=H+2.2;base=0;
+      const packed=this.packTarget===1;
+      target=new THREE.Vector3(0,packed?.3:H*.4,0);wExt=Math.hypot(L,D)+(packed?2.2:.8);hExt=packed?3.2:H+2.2;base=0;
     }
     const dist=Math.max((hExt/2)/Math.tan(vf/2),(wExt/2)/Math.tan(hf/2))*1.06+base;
     const A=THREE.MathUtils.degToRad(az),B=THREE.MathUtils.degToRad(el);
@@ -101,42 +103,50 @@ export class ContainerScene{
     const hit=ray.intersectObjects(this.pickables,false)[0];
     if(hit&&this.onPick)this.onPick(hit.object.userData);
   }
-  box(w,h,d,mat,pos,rotY=0,parent=this.group,cast=true){
+  box(w,h,d,mat,pos,rotY=0,parent=this.layer||this.group,cast=true){
     const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(...pos);m.rotation.y=rotY;m.castShadow=cast;m.receiveShadow=true;parent.add(m);return m;
   }
   clear(){
     this.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isCSS2DObject)o.element.remove();});
     this.group.clear();this.pickables=[];
+    this.base=new THREE.Group();this.mid=new THREE.Group();this.top=new THREE.Group();this.group.add(this.base,this.mid,this.top);
   }
   // Build the whole cabin from a configuration object.
   build(cfg){
     this.clear();
     const L=cfg.size.length,D=cfg.size.depth,H=cfg.size.height;this.dims={L,D,H};
     this.mat.panel.color.set(cfg.panelHex);this.mat.door.color.set(cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
-    const g=this.group,F=this.mat.frame;
-    // Chassis: bottom and top rails, corner posts, corner castings, forklift pockets.
-    for(const z of [-D/2+POST/2,D/2-POST/2]){this.box(L,BASE,POST,F,[0,BASE/2,z]);this.box(L,TOP,POST,F,[0,H-TOP/2,z]);}
-    for(const x of [-L/2+POST/2,L/2-POST/2]){this.box(POST,BASE,D-2*POST,F,[x,BASE/2,0]);this.box(POST,TOP,D-2*POST,F,[x,H-TOP/2,0]);}
-    for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2]){
-      this.box(POST,H-BASE-TOP,POST,F,[x,H/2+(BASE-TOP)/2,z]);
-      for(const y of [.05,H-.05])this.box(POST+.006,.1,POST+.006,this.mat.dark,[x,y,z],0,g,false);
-    }
+    const F=this.mat.frame,corners=[];
+    for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2])corners.push([x,z]);
+    // Base frame (stays put when packed): bottom rails, castings, forklift pockets, floor.
+    this.layer=this.base;
+    for(const z of [-D/2+POST/2,D/2-POST/2])this.box(L,BASE,POST,F,[0,BASE/2,z]);
+    for(const x of [-L/2+POST/2,L/2-POST/2])this.box(POST,BASE,D-2*POST,F,[x,BASE/2,0]);
+    for(const [x,z] of corners)this.box(POST+.006,.1,POST+.006,this.mat.dark,[x,.05,z],0,this.base,false);
     const pockets=L>=5?[-L*.2,L*.2]:[-L*.22,L*.22];
-    for(const px of pockets)for(const s of [-1,1])this.box(.36,.1,.02,this.mat.dark,[px,BASE*.42,s*(D/2+.001)],0,g,false);
-    // Roof sheet, floor and ceiling inside.
+    for(const px of pockets)for(const s of [-1,1])this.box(.36,.1,.02,this.mat.dark,[px,BASE*.42,s*(D/2+.001)],0,this.base,false);
+    this.box(L-2*POST,.02,D-2*POST,this.mat.floor,[0,BASE+.01,0],0,this.base,false);
+    // Roof frame (comes down onto the base when packed).
+    this.layer=this.top;
+    for(const z of [-D/2+POST/2,D/2-POST/2])this.box(L,TOP,POST,F,[0,H-TOP/2,z]);
+    for(const x of [-L/2+POST/2,L/2-POST/2])this.box(POST,TOP,D-2*POST,F,[x,H-TOP/2,0]);
+    for(const [x,z] of corners)this.box(POST+.006,.1,POST+.006,this.mat.dark,[x,H-.05,z],0,this.top,false);
     this.box(L-.02,.03,D-.02,F,[0,H-.012,0]);
-    this.box(L-2*POST,.02,D-2*POST,this.mat.floor,[0,BASE+.01,0],0,g,false);
-    this.box(L-2*POST,.02,D-2*POST,this.mat.inner,[0,H-TOP-.01,0],0,g,false);
+    this.box(L-2*POST,.02,D-2*POST,this.mat.inner,[0,H-TOP-.01,0],0,this.top,false);
+    // Posts, walls and openings (folded flat between the frames when packed).
+    this.layer=this.mid;
+    for(const [x,z] of corners)this.box(POST,H-BASE-TOP,POST,F,[x,H/2+(BASE-TOP)/2,z]);
     // Walls with openings.
     for(const wall of ['front','back','left','right'])this.buildWall(wall,cfg.items.filter(i=>i.wall===wall),L,D,H);
     // Selected-wall highlight.
     if(cfg.selectedWall){
       const f=wallFrame(cfg.selectedWall,L,D),a=new THREE.Vector3(...f.a),n=new THREE.Vector3(...f.n);
       const p=new THREE.Vector3(...f.o).addScaledVector(a,f.len/2).addScaledVector(n,.012);p.y=H/2;
-      const plane=new THREE.Mesh(new THREE.PlaneGeometry(f.len,H),this.mat.highlight);plane.position.copy(p);plane.lookAt(p.clone().add(n));g.add(plane);
-      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry),new THREE.LineBasicMaterial({color:0xba1f35}));edges.position.copy(p);edges.quaternion.copy(plane.quaternion);g.add(edges);
+      const plane=new THREE.Mesh(new THREE.PlaneGeometry(f.len,H),this.mat.highlight);plane.position.copy(p);plane.lookAt(p.clone().add(n));this.mid.add(plane);
+      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(plane.geometry),new THREE.LineBasicMaterial({color:0xba1f35}));edges.position.copy(p);edges.quaternion.copy(plane.quaternion);this.mid.add(edges);
     }
-    this.buildDimensions(cfg,L,D,H);
+    this.layer=this.group;this.buildDimensions(cfg,L,D,H);
+    this.applyPack();
     this.dirty=true;
   }
   buildWall(wall,items,L,D,H){
@@ -151,7 +161,7 @@ export class ContainerScene{
       const uv=geo.attributes.uv,pos=geo.attributes.position;
       for(let i=0;i<uv.count;i++)uv.setXY(i,(u0+pos.getX(i)+(u1-u0)/2)/RIB,(y0+pos.getY(i)+(y1-y0)/2)/RIB);
       const m=new THREE.Mesh(geo,this.mat.panel);m.position.copy(at((u0+u1)/2,(y0+y1)/2,INSET+PANEL_T/2));m.rotation.y=rot;m.castShadow=m.receiveShadow=true;
-      m.userData={wall};this.group.add(m);this.pickables.push(m);
+      m.userData={wall};this.mid.add(m);this.pickables.push(m);
     };
     const openings=items.filter(i=>ITEMS[i.type].opening).map(i=>({...i,...ITEMS[i.type]})).sort((p,q)=>p.u-q.u);
     let cursor=POST;
@@ -162,12 +172,12 @@ export class ContainerScene{
     piece(cursor,f.len-POST,yb,yt);
     // Inner face so the cabin reads as closed through the glass.
     const inner=new THREE.Mesh(new THREE.PlaneGeometry(f.len-2*POST,yt-yb),this.mat.inner);
-    inner.position.copy(at(f.len/2,(yb+yt)/2,INSET+PANEL_T+.002));inner.lookAt(inner.position.clone().sub(n));this.group.add(inner);
+    inner.position.copy(at(f.len/2,(yb+yt)/2,INSET+PANEL_T+.002));inner.lookAt(inner.position.clone().sub(n));this.mid.add(inner);
     for(const it of items)this.buildItem(it,a,n,o,rot);
   }
   buildItem(it,a,n,o,rot){
     const spec=ITEMS[it.type],g=new THREE.Group();
-    g.position.copy(o.clone().addScaledVector(a,it.u).setY(spec.bottom));g.rotation.y=rot;this.group.add(g);
+    g.position.copy(o.clone().addScaledVector(a,it.u).setY(spec.bottom));g.rotation.y=rot;this.mid.add(g);
     // Local axes: x along the wall, y up, z outward (n). Origin at the wall's outer plane, lower edge centre.
     const W=spec.width,Hh=spec.height,d=-INSET;
     const add=(w,h,t,mat,x,y,z,cast=true)=>this.box(w,h,t,mat,[x,y,z],0,g,cast);
@@ -202,6 +212,14 @@ export class ContainerScene{
     line([[L/2+off,.01,-D/2],[L/2+off,.01,D/2]]);line([[L/2+off-.1,.01,-D/2],[L/2+off+.1,.01,-D/2]]);line([[L/2+off-.1,.01,D/2],[L/2+off+.1,.01,D/2]]);
     line([[-L/2-off,0,D/2],[-L/2-off,H,D/2]]);
     mk(`${Math.round(L*100)} cm`,[0,.02,D/2+off]);mk(`${Math.round(D*100)} cm`,[L/2+off,.02,0]);mk(`${Math.round(H*100)} cm`,[-L/2-off,H/2,D/2]);
+  }
+  // Flatpack: 0 = assembled, 1 = packed (roof frame lowered onto the base, walls folded between).
+  setPacked(on){this.packTarget=on?1:0;this.packFrom=this.packT||0;this.packT0=performance.now();}
+  applyPack(){
+    if(!this.dims)return;const {H}=this.dims,t=this.packT||0,e=t*t*(3-2*t);
+    const gap=.16,span=H-TOP-BASE,s=1-(1-gap/span)*e;
+    this.mid.scale.y=s;this.mid.position.y=BASE*(1-s);this.top.position.y=-(span-gap)*e;
+    this.group.children.forEach(o=>{if(o.isCSS2DObject||o.isLine)o.visible=e<.02;});
   }
   snapshot(){this.renderer.render(this.scene,this.camera);return new Promise(r=>this.renderer.domElement.toBlob(r,'image/png'));}
 }

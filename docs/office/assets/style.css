@@ -210,3 +210,16 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 }
 
 #err-detail{display:block;max-width:420px;margin-top:8px;font-size:11px;color:#8a5a50;white-space:pre-wrap}
+
+.steps{grid-template-columns:repeat(5,1fr)}.step{font-size:11px}.step:disabled{opacity:.45;cursor:not-allowed}
+.delivery{display:flex;flex-direction:column;gap:10px}
+.del-card{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:14px 16px;color:var(--text)}
+.del-card:hover{border-color:#c5ced5}.del-card.active{border-color:var(--red);box-shadow:0 0 0 1px var(--red);background:#fffafb}
+.del-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.del-name{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:var(--ink)}
+.del-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border-radius:20px;padding:4px 9px;background:#eef1f3;color:var(--muted)}
+.del-card.active .del-tag{background:var(--red);color:#fff}
+.del-sub{font-size:13px;font-weight:600;color:var(--ink)}
+.del-card ul{margin:2px 0 0;padding-left:16px;font-size:12px;line-height:1.55;color:var(--text)}.del-card li{margin:2px 0}
+.pack-label{position:absolute;top:14px;left:14px;z-index:5;background:var(--ink);color:#fff;border-radius:6px;padding:9px 13px;font-size:13px;font-weight:600;max-width:calc(100% - 28px)}
+#step-next:disabled{opacity:.4;cursor:not-allowed}
