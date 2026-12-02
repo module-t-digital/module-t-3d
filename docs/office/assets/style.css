@@ -1,3 +1,4 @@
+/* © 2026 Module-T. All rights reserved. Proprietary — see docs/office/LICENSE.txt. */
 @font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(fonts/bebas-neue-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Montserrat;font-weight:400;font-display:swap;src:url(fonts/montserrat-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -263,3 +264,9 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 .vt-logo{height:26px;width:auto;align-self:center;flex:none}
 .stage-mark{position:absolute;right:16px;bottom:16px;z-index:3;width:150px;height:auto;opacity:.35;pointer-events:none;user-select:none;-webkit-user-drag:none}
 @media (max-width:640px){.vt-logo{height:20px}.stage-mark{top:12px;right:12px;bottom:auto;width:104px}}
+/* Undo / copyright */
+.toolbar .hist{margin-left:auto;display:flex;gap:14px;align-items:center}
+.toolbar .link:disabled{opacity:.4;cursor:default;text-decoration:none}
+.copyright{margin:0;padding:0 16px 10px;font-size:11px;color:#98a2ab;text-align:right}
+@media (max-width:640px){.toolbar .hist{gap:10px}.copyright{text-align:center}}
+.toolbar .hist .link{margin-left:0}

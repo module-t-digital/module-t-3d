@@ -1,3 +1,5 @@
+// © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
+// No copying, modification or redistribution without written permission from Module-T.
 // Parametric office-container scene built with three.js.
 // The cabin is rebuilt from data (size, colours, openings) whenever the configuration changes.
 import * as THREE from './vendor/three.module.min.js';
@@ -69,6 +71,10 @@ export class ContainerScene{
       acBody:new THREE.MeshStandardMaterial({color:0xf3f4f3,roughness:.4}),
       highlight:new THREE.MeshBasicMaterial({color:0xba1f35,transparent:true,opacity:.05,depthWrite:false,side:THREE.DoubleSide})
     };
+    // Module-T logo, printed very faintly on the floor (shown with the interior, hidden when packed).
+    this.logoTex=new THREE.TextureLoader().load(new URL('./module-t-logo.png',import.meta.url).href,()=>{this.dirty=true;});
+    this.logoTex.colorSpace=THREE.SRGBColorSpace;this.logoTex.anisotropy=8;
+    this.mat.floorLogo=new THREE.MeshBasicMaterial({map:this.logoTex,transparent:true,opacity:.06,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,toneMapped:false});
     this.group=new THREE.Group();s.add(this.group);
     this.pickables=[];this.roomPick=[];this.anim=null;this.onPick=null;this.onRoomPick=null;this.onRoomMove=null;this.editRoom=false;
     r.domElement.addEventListener('pointerdown',e=>{this.down=[e.clientX,e.clientY];});
@@ -234,6 +240,8 @@ export class ContainerScene{
   buildInterior(cfg,L,D,H){
     const I=cfg.interior;if(!I)return;
     const y0=BASE+.02,yc=H-TOP,e=INSET+PANEL_T;
+    {const w=Math.min(L*.6,2.6),logo=new THREE.Mesh(new THREE.PlaneGeometry(w,w*145/720),this.mat.floorLogo);
+      logo.rotation.x=-Math.PI/2;logo.position.set(0,y0+.002,0);logo.renderOrder=1;this.room.add(logo);}
     const cl=(v,m)=>Math.max(-m+e,Math.min(m-e,v));
     for(const w of I.walls||[]){
       const g=new THREE.Group();this.room.add(g);

@@ -36,5 +36,7 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 
 ## Kullanıcı tercihleri
 - Türkçe, kısa ve net cevap. Değişiklikleri test edip GitHub'a yükle; kullanıcı 2 Aralık'ta main'e gönderilmesini açıkça onayladı. Yeni repo açamazsın.
-- Logo (2 Aralık): `docs/office/assets/module-t-logo.png` (kullanıcının gönderdiği Global.pdf'ten, şeffaf). Görüntü kartının beyaz üst barında tam renkli; 3D sahnenin sağ alt köşesinde (mobilde sağ üst) %35 saydam filigran. Zemine konmadı (gri zemin, kural).
+- Logo (2 Aralık): `docs/office/assets/module-t-logo.png` (kullanıcının gönderdiği Global.pdf'ten, şeffaf). Görüntü kartının beyaz üst barında tam renkli; 3D sahnenin sağ alt köşesinde (mobilde sağ üst) %35 saydam filigran. Ayrıca kullanıcının açık isteğiyle zeminde %6 saydam logo var (gri zemin üstünde; marka kuralının bilinçli istisnası, yalnız iç mekân görünür/açıkken).
+- Telif: tüm konfigüratör dosyalarının başında © 2026 Module-T notu; `docs/office/LICENSE.txt` ve `office/LICENSE.txt` (tüm hakları saklı, EN/TR; tüzel kişi adı genel "Module-T" yazıldı — kullanıcı isterse şirket unvanı eklenir). Görünümün altında küçük telif satırı.
+- Geri al: rebuild() her yapılandırma değişikliğini kaydeder (görünüm/adım/dil hariç, 200 adım). "Geri al" (Ctrl+Z) bir adım, "Tümünü geri al" açılıştaki yapılandırmaya döner ama teslimat seçimini korur; o da geri alınabilir. "Baştan başla" da geri alınabilir.
 - Logo kuralı: orijinal renkli Module-T logosu yalnızca kendisi beyaz olan zeminde; beyaz/ters logo veya renkli zemin üstüne beyaz kutu yok.

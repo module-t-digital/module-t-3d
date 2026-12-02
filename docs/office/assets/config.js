@@ -1,3 +1,5 @@
+// © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
+// No copying, modification or redistribution without written permission from Module-T.
 // Office container configurator: product data.
 // Edit this file to add sizes, colours or opening types. Lengths are in metres.
 

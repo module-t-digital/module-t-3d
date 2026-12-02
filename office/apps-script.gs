@@ -1,3 +1,4 @@
+// © 2026 Module-T. All rights reserved. Proprietary — see office/LICENSE.txt.
 /**
  * Module-T office container configurator — quote request e-mails.
  *

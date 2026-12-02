@@ -1,3 +1,5 @@
+// © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
+// No copying, modification or redistribution without written permission from Module-T.
 // Standard interior layouts, taken from the "Office Container Design & Layouts" catalogue (OFFICE-CONTAINER-PLAN-UK.pdf).
 // Plan coordinates are in centimetres, read from the drawings: x from the left end, y from the back wall
 // (the top edge of each drawing; the front wall with the entrance is the bottom edge).

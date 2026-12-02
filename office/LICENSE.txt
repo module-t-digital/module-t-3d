@@ -1,0 +1,37 @@
+Module-T Office Container Configurator
+© 2026 Module-T. All rights reserved.
+
+This software, including its source code, 3D models, layouts, texts, graphics
+and the Module-T name and logo, is the property of Module-T and is protected by
+copyright and trademark law.
+
+No licence is granted. Without prior written permission from Module-T you may
+not copy, modify, adapt, translate, redistribute, sublicense, sell, publish,
+host or embed this software or any part of it, or create derivative works from it.
+
+Viewing and using the configurator on Module-T's own websites, as offered by
+Module-T, is permitted.
+
+Contact: info@module-t.com
+
+---
+
+Module-T Ofis Konteyneri Konfigüratörü
+© 2026 Module-T. Tüm hakları saklıdır.
+
+Bu yazılım; kaynak kodu, 3D modelleri, yerleşimleri, metinleri, görselleri ile
+Module-T adı ve logosu dahil Module-T'nin mülkiyetindedir ve telif hakkı ile
+marka mevzuatı kapsamında korunmaktadır.
+
+Hiçbir lisans verilmemektedir. Module-T'nin önceden yazılı izni olmadan bu
+yazılımın tamamı veya bir bölümü kopyalanamaz, değiştirilemez, uyarlanamaz,
+çevrilemez, dağıtılamaz, alt lisanslanamaz, satılamaz, yayımlanamaz,
+barındırılamaz, başka bir siteye gömülemez ve türev çalışma oluşturulamaz.
+
+Konfigüratörün Module-T'nin kendi web sitelerinde, Module-T'nin sunduğu şekilde
+görüntülenmesi ve kullanılması serbesttir.
+
+İletişim: info@module-t.com
+
+Third-party components in docs/office/assets/vendor (three.js) and
+docs/office/assets/fonts keep their own open-source licences.

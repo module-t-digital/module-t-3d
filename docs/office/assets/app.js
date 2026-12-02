@@ -1,3 +1,5 @@
+// © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
+// No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer} from './plans.js?v=2';
 
@@ -31,7 +33,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
+    addSmallWin:'WC window',undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
     planKept:'{id} interior applied. Your own doors and windows were kept.',planOpenings:'Also place doors and windows as on the plan',
@@ -79,7 +81,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
+    addSmallWin:'WC penceresi',undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
     planKept:'{id} iç yerleşimi uygulandı. Kendi kapı ve pencerelerin korundu.',planOpenings:'Kapı ve pencereleri de plana göre yerleştir',
@@ -280,12 +282,31 @@ function renderInterior(){
 }
 
 // ---------- Rendering ----------
+// ---------- Undo history ----------
+// Every change to the configuration (not the view, step or language) is recorded; undo restores the previous one.
+const HIST=[];let CUR=null,START=null;
+const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.items,pl:S.plan,e:S.edited,fu:S.furn,pa:S.parts,so:S.sockets,li:S.lights,oe:S.openEdited,k:S.kept});
+function record(){const s=snap();if(CUR!==null&&s!==CUR){HIST.push(CUR);if(HIST.length>200)HIST.shift();}CUR=s;}
+function restore(json){
+  const o=JSON.parse(json);
+  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,sockets:o.so,lights:o.li,openEdited:o.oe,kept:o.k,sel:null});
+  CUR=json;$('plan-status').textContent='';$('int-status').textContent='';$('add-status').textContent='';
+  if(S.packed&&S.delivery!=='flatpack')setPacked(false);
+  if(!S.delivery&&S.step>0)setStep(0);else rebuild();
+}
+function undo(){if(!HIST.length)return;restore(HIST.pop());say(T().undone);}
+// "Undo all" goes back to the starting configuration but keeps the chosen delivery type, so the visitor stays on the current step.
+function startState(){if(START===null)return null;const o=JSON.parse(START);if(!o.d)o.d=S.delivery;return JSON.stringify(o);}
+function undoAll(){const st=startState();if(!st||CUR===st)return;HIST.push(CUR);restore(st);say(T().undoneAll);}
+function renderHistory(){const st=startState();$('undo').disabled=!HIST.length;$('undo-all').disabled=!st||CUR===st;}
+
 function rebuild(){
+  record();
   if(scene)scene.build({size:S.size,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:S.step===OPEN?S.wall:null,
     showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null},cutaway:S.step===INT,editRoom:S.step===INT});
   $('readout').textContent=T().readout(S.size,S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
   $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('stage').dataset.mode=S.step===INT?'interior':'';
-  renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderSummary();
+  renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderSummary();renderHistory();
 }
 function renderSizes(){
   const t=T();$('size-list').replaceChildren(...SIZES.map(s=>{
@@ -443,10 +464,11 @@ $('t-dims').addEventListener('click',()=>{S.dims=!S.dims;$('t-dims').setAttribut
 $('t-3d').addEventListener('click',()=>scene?.look(35,18));
 $('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
-$('add-wall').addEventListener('click',addWall);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
+$('add-wall').addEventListener('click',addWall);$('undo').addEventListener('click',undo);$('undo-all').addEventListener('click',undoAll);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
 for(const [id,key,d] of [['sockets-m','sockets',-1],['sockets-p','sockets',1],['lights-m','lights',-1],['lights-p','lights',1]])
   $(id).addEventListener('click',()=>{S[key]=clamp(S[key]+d,0,20);markEdited();rebuild();});
 document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&(e.key==='z'||e.key==='Z')&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();undo();return;}
   if(S.step!==INT||S.sel==null||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
   if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();deleteSel();}else if(e.key==='r'||e.key==='R')rotateSel();else if(e.key==='Escape'){S.sel=null;rebuild();}
 });
@@ -463,7 +485,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=8');
+  const {ContainerScene}=await import('./scene.js?v=9');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};
@@ -474,3 +496,4 @@ try{
 }catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;$('err-detail').textContent=String(err&&err.message||err).slice(0,300);applyLang();}
 if(startPlan)applyPlan(startPlan);
 setStep(0,{look:false});
+HIST.length=0;CUR=START=snap();renderHistory();

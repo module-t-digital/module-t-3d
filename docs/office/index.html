@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- © 2026 Module-T. All rights reserved. Proprietary software — see LICENSE.txt. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -7,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=7">
+<link rel="stylesheet" href="./assets/style.css?v=8">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -18,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=8"></script>
+<script type="module" src="./assets/app.js?v=9"></script>
 </head>
 <body>
 <main class="app">
@@ -64,8 +65,13 @@
         <button class="chip" id="t-dims" aria-pressed="true" data-i18n="tDims">Dimensions</button>
         <button class="chip" id="t-3d" data-i18n="t3d">3D view</button>
         <button class="chip" id="t-pack" aria-pressed="false" data-i18n="tPack" hidden>Show as delivered</button>
-        <button class="link" id="reset" data-i18n="reset">Start again</button>
+        <span class="hist">
+          <button class="link" id="undo" data-i18n="undo" disabled>Undo</button>
+          <button class="link" id="undo-all" data-i18n="undoAll" disabled>Undo all</button>
+          <button class="link" id="reset" data-i18n="reset">Start again</button>
+        </span>
       </div>
+      <p class="copyright"><span>© 2026 Module-T.</span> <span data-i18n="rights">All rights reserved.</span></p>
     </section>
 
     <aside class="side">
