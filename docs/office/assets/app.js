@@ -225,5 +225,5 @@ try{
   scene.onPick=({wall})=>{if(wall)selectWall(wall);};
   applyLang();scene.look(80,30,{instant:true});requestAnimationFrame(()=>scene.look(35,18));
   $('loading').hidden=true;
-}catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;applyLang();}
+}catch(err){console.error(err);$('loading').hidden=true;$('gl-error').hidden=false;$('err-detail').textContent=String(err&&err.message||err).slice(0,300);applyLang();}
 setStep(0,{look:false});

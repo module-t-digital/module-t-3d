@@ -7,8 +7,18 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=1">
-<script type="module" src="./assets/app.js?v=1"></script>
+<link rel="stylesheet" href="./assets/style.css?v=2">
+<script>
+/* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
+(function(){
+  function show(msg){var l=document.getElementById('loading'),e=document.getElementById('gl-error'),d=document.getElementById('err-detail');
+    if(!l||l.hidden)return;l.hidden=true;if(e){e.hidden=false;if(d)d.textContent=String(msg||'').slice(0,300);}}
+  window.addEventListener('error',function(ev){show(ev.message||(ev.target&&ev.target.src)||'Script error');},true);
+  window.addEventListener('unhandledrejection',function(ev){show(ev.reason&&ev.reason.message||ev.reason);});
+  setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
+})();
+</script>
+<script type="module" src="./assets/app.js?v=2"></script>
 </head>
 <body>
 <main class="app">
@@ -45,7 +55,7 @@
         </div>
         <p class="hint" data-i18n="hint">Drag to rotate · tap a wall to select it</p>
         <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
-        <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p></div>
+        <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p><code id="err-detail"></code></div>
       </div>
       <div class="toolbar">
         <button class="chip" id="t-dims" aria-pressed="true" data-i18n="tDims">Dimensions</button>

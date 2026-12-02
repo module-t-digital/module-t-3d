@@ -208,3 +208,5 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
   .stage{height:440px}.walls{bottom:40px;padding-left:10px}.walls span{display:none}.walls button{padding:8px 10px;font-size:12px}
   .form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}
 }
+
+#err-detail{display:block;max-width:420px;margin-top:8px;font-size:11px;color:#8a5a50;white-space:pre-wrap}
