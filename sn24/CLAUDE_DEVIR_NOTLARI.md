@@ -44,3 +44,9 @@ temsili ürün görselleştirmesidir; üretim/sertifika beyanı üretme.
 - (v2.1) Bilgi noktaları varsayılan olarak sadece kırmızı nokta; dokununca etiket+kart açılır, tekrar dokununca kapanır. "Tüm etiketleri göster" düğmesi hepsini açar/kapatır.
 - (v2.1) Ölçek figürünün üstünde "İnsan · 1,75 m" etiketi. 360° düğmesi kaldırıldı.
 - (v2.1) Renk seçimi çerçeve, köşe dikmeleri, çatı ve panel derzlerini de boyar ("Kabin rengi").
+
+## Durum (2 Aralık 2026)
+- Canlı: https://module-t-digital.github.io/module-t-3d/sn24/ — WordPress gömme kodu `sn24/EMBED.html`.
+- Patrona sunum taslağı hazırlandı; onay bekleniyor.
+- Açık işler: model üzerine Module-T logosu (kullanıcı orijinal renkli logoyu SVG/PNG gönderecek; logo yalnızca beyaz zeminde kuralı — renk seçimi artık çerçeveyi de boyadığından koyu renkte logoyu gizleme gibi bir çözüm gerekiyor), seçeneklerin satışta olup olmadığının teyidi, AR'ın gerçek telefonda testi, sonra diğer sanitasyon ürünlerine (SN-20, SN-21, SN-25...) aynı altyapıyla geçiş.
+- Ofis konteyneri konfigüratörü ayrı proje: `office/` — bu sohbette ona dokunma.
