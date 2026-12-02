@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ba1f35">
+<meta name="robots" content="noindex">
+<title>Office Container Configurator | Module-T UK</title>
+<link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/style.css?v=1">
+<script type="module" src="./assets/app.js?v=1"></script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="title">
+      <p class="eyebrow" data-i18n="eyebrow">Office containers</p>
+      <h1><span class="h1-main" data-i18n="title">Configurator</span> <span id="head-ref">OC-A6000</span></h1>
+    </div>
+    <div class="top-actions">
+      <div class="lang" role="group" aria-label="Language">
+        <button data-lang="en" aria-pressed="true">EN</button><button data-lang="tr" aria-pressed="false">TR</button>
+      </div>
+      <button class="cta cta-top" id="quote-top" data-i18n="quote">Get a quote</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="viewer-card" id="viewer-card" aria-label="3D configurator">
+      <div class="viewer-tabs">
+        <div class="readout" id="readout"></div>
+        <div class="tab-tools">
+          <button class="icon" id="fullscreen" data-i18n-label="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg></button>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="canvas-host" id="canvas-host"></div>
+        <div class="label-host" id="label-host"></div>
+        <div class="walls" role="group" aria-label="Walls">
+          <span data-i18n="wallsLabel">Wall</span>
+          <button data-wall="front" data-i18n="wFront">Front</button>
+          <button data-wall="right" data-i18n="wRight">Right</button>
+          <button data-wall="back" data-i18n="wBack">Back</button>
+          <button data-wall="left" data-i18n="wLeft">Left</button>
+        </div>
+        <p class="hint" data-i18n="hint">Drag to rotate · tap a wall to select it</p>
+        <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
+        <div class="overlay error" id="gl-error" hidden><strong data-i18n="errTitle">3D is not available in this browser.</strong><p data-i18n="errText">You can still choose your options and request a quote.</p></div>
+      </div>
+      <div class="toolbar">
+        <button class="chip" id="t-dims" aria-pressed="true" data-i18n="tDims">Dimensions</button>
+        <button class="chip" id="t-3d" data-i18n="t3d">3D view</button>
+        <button class="link" id="reset" data-i18n="reset">Start again</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="steps" role="tablist">
+        <button class="step active" data-step="0"><b>1</b><span data-i18n="stSize">Size</span></button>
+        <button class="step" data-step="1"><b>2</b><span data-i18n="stColour">Colour</span></button>
+        <button class="step" data-step="2"><b>3</b><span data-i18n="stOpenings">Openings</span></button>
+        <button class="step" data-step="3"><b>4</b><span data-i18n="stSummary">Summary</span></button>
+      </div>
+
+      <section class="step-panel" data-panel="0">
+        <h2 data-i18n="sizeTitle">Choose a standard size</h2>
+        <div class="size-list" id="size-list"></div>
+        <small data-i18n="sizeNote">External height 260 cm. Each size starts with a typical door and window layout, which you can change in step 3.</small>
+      </section>
+
+      <section class="step-panel" data-panel="1" hidden>
+        <h2 data-i18n="colourTitle">Colours</h2>
+        <div class="field"><span><span data-i18n="cFrame">Frame and corners</span> · <output id="frame-name"></output></span><div class="swatches" id="frame-swatches"></div></div>
+        <div class="field"><span><span data-i18n="cPanel">Wall panels and door</span> · <output id="panel-name"></output></span><div class="swatches" id="panel-swatches"></div></div>
+        <small data-i18n="colourNote">Other RAL colours on request. Screen colours are indicative.</small>
+      </section>
+
+      <section class="step-panel" data-panel="2" hidden>
+        <h2><span data-i18n="openTitle">Doors, windows and air conditioning</span></h2>
+        <div class="wall-tabs" id="wall-tabs" role="group"></div>
+        <div class="add-row">
+          <button class="add" data-add="door"><b>+</b> <span data-i18n="addDoor">Door</span></button>
+          <button class="add" data-add="window"><b>+</b> <span data-i18n="addWindow">Window</span></button>
+          <button class="add" data-add="ac"><b>+</b> <span data-i18n="addAc">Air con</span></button>
+        </div>
+        <p class="status warn" id="add-status" role="status" aria-live="polite"></p>
+        <ul class="item-list" id="item-list"></ul>
+      </section>
+
+      <section class="step-panel" data-panel="3" hidden>
+        <h2 data-i18n="summaryTitle">Your office container</h2>
+        <dl class="summary-list" id="summary-list"></dl>
+      </section>
+
+      <div class="step-nav">
+        <button class="btn" id="step-prev" data-i18n="prev" hidden>Back</button>
+        <button class="btn btn-dark" id="step-next" data-i18n="next">Next</button>
+      </div>
+
+      <button class="cta cta-main" id="quote-main"><span data-i18n="quoteMain">Request a quote</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </aside>
+  </div>
+</main>
+
+<dialog class="quote" id="quote-dialog">
+  <form id="quote-form" novalidate>
+    <button type="button" class="icon close" id="quote-close" aria-label="Close">×</button>
+    <p class="eyebrow" data-i18n="formEyebrow">Quote request</p>
+    <h2 data-i18n="formTitle">Send us your configuration</h2>
+    <dl class="summary-list compact" id="form-summary"></dl>
+    <div class="form-grid">
+      <label class="field"><span data-i18n="fName">Full name *</span><input name="name" required autocomplete="name"></label>
+      <label class="field"><span data-i18n="fCompany">Company</span><input name="company" autocomplete="organization"></label>
+      <label class="field"><span data-i18n="fEmail">Email *</span><input name="email" type="email" required autocomplete="email"></label>
+      <label class="field"><span data-i18n="fPhone">Phone *</span><input name="phone" type="tel" required autocomplete="tel"></label>
+      <label class="field full"><span data-i18n="fSite">Delivery postcode or site location</span><input name="site"></label>
+      <label class="field full"><span data-i18n="fMessage">Message</span><textarea name="message" rows="3"></textarea></label>
+    </div>
+    <label class="check consent"><input type="checkbox" name="consent" required><span data-i18n="fConsent">I agree that Module-T UK may use these details to contact me about this request.</span></label>
+    <p class="status" id="form-status" role="status" aria-live="polite"></p>
+    <button class="cta cta-main" type="submit" id="form-submit"><span data-i18n="fSubmit">Send request</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  </form>
+</dialog>
+<div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+</body>
+</html>
