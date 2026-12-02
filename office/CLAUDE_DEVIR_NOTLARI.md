@@ -24,6 +24,14 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 
 İç mekân (2 Aralık 2026): çatı gizlenir, üstten bakılır. Plan kartı seçilince kapı/pencereler plandaki yerlerine gelir ve 5. adımda değiştirilebilir. Kullanıcı kapı/pencereleri kendisi değiştirdiyse (S.openEdited) sonradan seçilen plan dış cepheye dokunmaz; "Kapı ve pencereleri de plana göre yerleştir" düğmesi çıkar (kullanıcı isteği: dış cephe habersiz değişmesin); sonradan yapılan her değişiklik planı "düzenlendi" yapar. Mobilya ve bölmeler sürüklenir (5 cm adım), seçilen öğe döndürülür/silinir (R, Delete); bölmeye kapı eklenip kaldırılır; klima iç ünitesi en yakın duvara yapışır; priz ve LED sayısı sayaçla. Islak hacim varsa flatpack/monoblok tesisat notu çıkar. URL: `?plan=OC-22`.
 
+## Teknik föy (iç ekip, 2 Aralık 2026)
+- Amaç: mimarın elle çizdiği plan + iş emrini (fiche technique) konfigüratörden otomatik üretmek. Şimdilik sadece Module-T UK (EN); başarılı olursa diğer şirketler.
+- İç mod: konfigüratörü bir kez `?internal=1` ile aç (tarayıcıda hatırlanır, `?internal=0` kapatır). Özet adımında "Teknik föy (PDF)" düğmesi çıkar.
+- `docs/office/assets/sheet.js`: COMPANIES (şirket başlık/adres), GENERAL (genel şartname metni, FR260826 föyünün 5–6. sayfalarından çevrildi), planSvg (ölçülü plan, kodlar, kapı yayları, mobilya sembolleri, oda m²), elevationSvg (4 cephe, kapı üstü lamba), projectSpec (seçimlerden madde madde şartname), sheetHtml (sayfalar).
+- Sayfalar: 1 plan + ön görünüş, 2 arka/sol/sağ görünüş, 3 proje şartnamesi, 4 3D görüntüler (scene.capture), 5–6 genel şartname. PDF = tarayıcının "PDF olarak kaydet"i (A4, kenar boşluğu yok).
+- Referans: önek + YYAA + ayın sıra no (ör. UK261201). FR örneklerinden çıkarım (FR261214, FR260826); kullanıcı kuralı bilmiyor. Sıra no tarayıcı başına localStorage'da tutulur, elle değiştirilebilir — ortak sayaç değil.
+- Teyit bekleyenler: UK şirket no/VAT (alt bilgide yok), zemin 16 mm + 2,5 mm PVC (FR föyü) vs sitede 18 mm + 3 mm; tavan 40/50 mm; referans sayfaları (7–8) UK için eklenmedi; FR föyündeki ürün fotoğrafları kullanılmadı.
+
 ## Açık işler
 - Teklif formu: `office/apps-script.gs` kullanıcı tarafından yayınlanıp URL `QUOTE_ENDPOINT`'e yazılınca form sayfa içinde açılır; şu an boş → seçimleri kopyalayıp module-t.co.uk/contact/ açar.
 - Renk seçenekleri (RAL 9002 / 7035 / 7016) varsayım — teyit gerek.

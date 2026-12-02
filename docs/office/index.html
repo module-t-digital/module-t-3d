@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=9">
+<link rel="stylesheet" href="./assets/style.css?v=12">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=10"></script>
+<script type="module" src="./assets/app.js?v=13"></script>
 </head>
 <body>
 <main class="app">
@@ -175,6 +175,7 @@
       <section class="step-panel" data-panel="5" hidden>
         <h2 data-i18n="summaryTitle">Your office container</h2>
         <dl class="summary-list" id="summary-list"></dl>
+        <button class="btn btn-dark sheet-btn" id="sheet-open" hidden data-i18n="sheetOpen">Technical sheet (PDF)</button>
       </section>
 
       <div class="step-nav">
@@ -206,6 +207,18 @@
     <button class="cta cta-main" type="submit" id="form-submit"><span data-i18n="fSubmit">Send request</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </dialog>
+<div class="sheet" id="sheet" hidden>
+  <form class="sheet-bar" id="sheet-form" onsubmit="return false">
+    <label><span data-i18n="sheetRef">Reference</span><input name="ref"></label>
+    <label><span data-i18n="sheetDate">Date</span><input name="date"></label>
+    <label><span data-i18n="sheetClient">Client</span><input name="client"></label>
+    <label><span data-i18n="sheetProject">Project / site</span><input name="project"></label>
+    <label><span data-i18n="sheetBy">Prepared by</span><input name="by"></label>
+    <label class="wide"><span data-i18n="sheetNotes">Notes</span><textarea name="notes" rows="2"></textarea></label>
+    <div class="sheet-actions"><button type="button" class="cta" id="sheet-print" data-i18n="sheetPrint">Save as PDF / print</button><button type="button" class="btn" id="sheet-close" data-i18n="sheetClose">Close</button><small data-i18n="sheetHint"></small></div>
+  </form>
+  <div class="sheet-pages" id="sheet-pages"></div>
+</div>
 <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
 </body>
 </html>

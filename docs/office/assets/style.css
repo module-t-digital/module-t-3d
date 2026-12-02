@@ -277,3 +277,69 @@ input:focus,textarea:focus{border-color:var(--ink);outline:none}
 .reason:before{content:"";width:7px;height:7px;border-radius:50%;background:#d0273e;flex:none}
 .reason.on{opacity:1;transform:translate(-50%,0)}
 .stage:not([data-mode=interior]) .reason{bottom:100px}
+
+/* ---------- Technical sheet (internal) ---------- */
+.sheet-btn{margin-top:6px}
+.sheet{position:fixed;inset:0;z-index:2000;background:#e9ecef;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.sheet[hidden]{display:none}
+body.sheet-open{overflow:hidden}
+.sheet-bar{position:sticky;top:0;z-index:2;width:100%;display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:8px 10px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 4px 16px #1b2a3a14}
+.sheet-bar label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.sheet-bar input,.sheet-bar textarea{border:1px solid #d6dde3;border-radius:6px;padding:7px 9px;font:inherit;font-size:13px;font-weight:500;color:var(--ink)}
+.sheet-bar .wide{grid-column:1/4}
+.sheet-actions{grid-column:4/6;display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+.sheet-actions .cta{padding:11px 16px;font-size:13px}
+.sheet-actions small{flex-basis:100%;text-align:right;font-size:11px;color:var(--muted)}
+.sheet-pages{padding:24px 0 60px;display:flex;flex-direction:column;gap:20px}
+.sh-page{width:210mm;height:297mm;background:#fff;box-shadow:0 6px 24px #1b2a3a26;position:relative;padding:12mm 15mm 26mm;display:flex;flex-direction:column;
+  font-family:Montserrat,Arial,sans-serif;color:#222;font-size:9.5pt;line-height:1.4;overflow:hidden}
+.sh-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-bottom:5mm;border-bottom:.4mm solid #ba1f35;margin-bottom:6mm}
+.sh-ref{display:flex;flex-direction:column;font-size:9pt}.sh-ref b{font-size:10pt}
+.sh-logo{height:15mm;width:auto}
+.sh-co{text-align:right;font-size:8pt;font-weight:700;letter-spacing:.06em;color:#555}
+.sh-foot{position:absolute;left:15mm;right:15mm;bottom:9mm;text-align:center;font-size:7.5pt;color:#666;border-top:.2mm solid #ccc;padding-top:2.5mm;display:flex;flex-direction:column;gap:1mm}
+.sh-foot b{color:#ba1f35;font-size:8pt}.sh-foot i{position:absolute;right:0;bottom:0;font-style:normal}
+.sh-body{flex:1;display:flex;flex-direction:column;gap:4mm;min-height:0}
+.sh-title h1{margin:0;font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:24pt;letter-spacing:.02em;color:#1f262d}
+.sh-title h1 small{font-family:Montserrat,sans-serif;font-size:9pt;color:#888}
+.sh-title p{margin:0;font-weight:600;color:#555}
+.sh-meta{display:flex;flex-wrap:wrap;gap:2mm 8mm;margin:0;font-size:8.5pt}.sh-meta dt{color:#888;font-size:7.5pt}.sh-meta dd{margin:0;font-weight:600}
+.sh-fig{margin:0;display:flex;flex-direction:column;gap:1.5mm;min-height:0}
+.sh-fig figcaption{font-weight:700;font-size:9pt;letter-spacing:.08em;color:#1f262d;border-left:1mm solid #ba1f35;padding-left:2mm}
+.plan-svg{width:100%;height:auto;max-height:118mm}
+.elev-svg{width:100%;height:auto;max-height:70mm}
+.sh-elev{display:flex;flex-direction:column;gap:8mm}.sh-elev .elev-svg{max-height:62mm}
+.sh-note{margin:0;font-size:7.5pt;color:#888}
+.sh-h2{margin:0;font-size:12pt;color:#1f262d;border-left:1.2mm solid #ba1f35;padding-left:2.5mm}
+.sh-lead{margin:0;font-weight:700}
+.sh-list{margin:0;padding-left:5mm;display:flex;flex-direction:column;gap:1.6mm}.sh-list ul{margin:1mm 0 0;padding-left:5mm;list-style:circle}
+.sh-notes{border:.3mm solid #ddd;border-left:1mm solid #ba1f35;padding:2.5mm 3.5mm;font-size:8.5pt}.sh-notes p{margin:1mm 0 0}
+.sh-shot{margin:0;display:flex;flex-direction:column;gap:1mm}.sh-shots{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.sh-shot.wide{grid-column:1/3}
+.sh-shot img{width:100%;height:auto;border:.2mm solid #ddd;background:#fff}.sh-shot.wide img{max-height:118mm;object-fit:contain}
+.sh-shot figcaption{font-size:8pt;color:#666}
+.sh-gen{border-collapse:collapse;width:100%;font-size:8.5pt}.sh-gen th{width:34mm;text-align:left;vertical-align:top;padding:2mm 3mm 2mm 0;color:#ba1f35;font-size:8.5pt}
+.sh-gen td{padding:2mm 0;border-bottom:.2mm solid #e3e3e3}.sh-gen tr:first-child td{border-top:.2mm solid #e3e3e3}.sh-gen ul{margin:0;padding-left:4mm}
+/* plan / elevation drawing styles */
+.plan-svg text,.elev-svg text{font-family:Arial,sans-serif;font-size:var(--fs);text-anchor:middle}
+.plan-svg .wall{fill:#d8dadb;stroke:#111;stroke-width:1.5;fill-rule:evenodd}.plan-svg .post{fill:#111}
+.plan-svg .gap{fill:#fff}.plan-svg .glass{fill:#bfe3f0;stroke:#1c8fb5;stroke-width:1}
+.plan-svg .leaf{stroke:#111;stroke-width:2}.plan-svg .swing{fill:none;stroke:#c0392b;stroke-width:1;stroke-dasharray:5 4}
+.plan-svg .pwall{fill:#3d4247}.plan-svg .tag{font-size:calc(var(--fs)*.8);fill:#333}
+.plan-svg .dm,.elev-svg .dm{fill:#c0392b;font-weight:700}.plan-svg .dl,.elev-svg .dl{stroke:#c0392b;stroke-width:1}.plan-svg .ext{stroke:#bbb;stroke-width:.8;stroke-dasharray:4 3}
+.plan-svg .area{font-weight:700;font-size:calc(var(--fs)*1.25);fill:#222}
+.plan-svg .f{fill:#fff;stroke:#555;stroke-width:1}.plan-svg .l{fill:none;stroke:#666;stroke-width:1}.plan-svg .d{fill:#333}.plan-svg .dash{fill:none;stroke:#777;stroke-width:1;stroke-dasharray:4 3}
+.elev-svg .panel{fill:#f5f5f3;stroke:#111;stroke-width:1.5}.elev-svg .rib{stroke:#e1e1df;stroke-width:1}.elev-svg .frame{fill:#e3e4e4;stroke:#555;stroke-width:1}
+.elev-svg .dframe{fill:#2a2f33}.elev-svg .dleaf{fill:#fafafa;stroke:#333;stroke-width:1}.elev-svg .hw{fill:#333}.elev-svg .lamp{fill:#fff;stroke:#333;stroke-width:1.2}
+.elev-svg .wframe{fill:#fff;stroke:#333;stroke-width:1.2}.elev-svg .pane{fill:#cfe6f0;stroke:#6b8da0;stroke-width:.8}.elev-svg .acu{fill:#fff;stroke:#555;stroke-width:1}.elev-svg .l{fill:none;stroke:#666}
+.elev-svg .ground{stroke:#111;stroke-width:2}.elev-svg .hatch{stroke:#999;stroke-width:.8}
+@media print{
+  @page{size:A4;margin:0}
+  body *{visibility:hidden}
+  .sheet,.sheet *{visibility:visible}
+  .sheet{position:absolute;inset:0;overflow:visible;background:#fff;display:block}
+  .sheet-bar{display:none}
+  .sheet-pages{padding:0;gap:0;display:block}
+  .sh-page{box-shadow:none;page-break-after:always;break-after:page}
+  .sh-page:last-child{page-break-after:auto;break-after:auto}
+  .app{display:none}
+}

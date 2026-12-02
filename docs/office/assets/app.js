@@ -2,6 +2,7 @@
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=3';
+import {sheetHtml,COMPANIES} from './sheet.js?v=3';
 
 const STR={
   en:{
@@ -33,7 +34,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
+    addSmallWin:'WC window',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
@@ -82,7 +83,7 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
+    addSmallWin:'WC penceresi',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
@@ -489,6 +490,45 @@ $('quote-form').addEventListener('submit',async e=>{
 });
 $('quote-close').addEventListener('click',()=>$('quote-dialog').close());
 
+// ---------- Technical sheet (internal team) ----------
+// Internal mode: open the configurator once with ?internal=1 (remembered in this browser; ?internal=0 turns it off).
+let INTERNAL=false;
+{const v=new URLSearchParams(location.search).get('internal');try{if(v==='1')localStorage.setItem('mt-internal','1');if(v==='0')localStorage.removeItem('mt-internal');INTERNAL=localStorage.getItem('mt-internal')==='1';}catch{INTERNAL=v==='1';}}
+const pad=n=>String(n).padStart(2,'0');
+// Reference: company prefix + YYMM + running number for the month (kept per browser, editable).
+function suggestRef(company='uk'){
+  const d=new Date(),ym=`${String(d.getFullYear()).slice(2)}${pad(d.getMonth()+1)}`,key=`mt-ref-${company}-${ym}`;
+  let n=1;try{n=(+localStorage.getItem(key)||0)+1;}catch{}
+  return `${COMPANIES[company].prefix}${ym}${pad(n)}`;
+}
+function useRef(ref){const m=/^([A-Z]+)(\d{4})(\d+)$/.exec(ref);if(!m)return;try{const key=`mt-ref-${m[1].toLowerCase()}-${m[2]}`;if((+localStorage.getItem(key)||0)<+m[3])localStorage.setItem(key,String(+m[3]));}catch{}}
+let views=[];
+function captureViews(){
+  if(!scene)return [];
+  const base={size:S.size,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
+  const out=[{src:scene.capture({...base,cutaway:false},35,18),cap:'Exterior'},{src:scene.capture({...base,cutaway:false},-145,18),cap:'Exterior, rear side'}];
+  if(S.furn.length||S.parts.length)out.push({src:scene.capture({...base,cutaway:true},0,76,{room:true}),cap:'Interior layout'});
+  rebuild();return out;
+}
+function renderSheet(){
+  const f=$('sheet-form');
+  $('sheet-pages').innerHTML=sheetHtml({S,SIZES,ITEMS,COLOURS,company:'uk',ref:f.ref.value,date:f.date.value,client:f.client.value,project:f.project.value,by:f.by.value,notes:f.notes.value,views,logo:'./assets/module-t-logo.png'});
+}
+function openSheet(){
+  const f=$('sheet-form'),d=new Date();
+  if(!f.ref.value)f.ref.value=suggestRef('uk');
+  f.date.value=`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
+  try{f.by.value=f.by.value||localStorage.getItem('mt-sheet-by')||'';}catch{}
+  views=captureViews();renderSheet();$('sheet').hidden=false;document.body.classList.add('sheet-open');
+}
+function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('sheet-open');}
+$('sheet-form').addEventListener('input',renderSheet);
+$('sheet-close').addEventListener('click',closeSheet);
+$('sheet-print').addEventListener('click',()=>{const f=$('sheet-form');useRef(f.ref.value);try{localStorage.setItem('mt-sheet-by',f.by.value);}catch{}
+  const t=document.title;document.title=f.ref.value+'_TECHNICAL_SHEET';window.print();document.title=t;});
+$('sheet-open').addEventListener('click',openSheet);
+$('sheet-open').hidden=!INTERNAL;
+
 // ---------- Wiring ----------
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{S.lang=b.dataset.lang;applyLang();}));
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>setStep(+b.dataset.step)));
@@ -522,7 +562,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=11');
+  const {ContainerScene}=await import('./scene.js?v=13');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

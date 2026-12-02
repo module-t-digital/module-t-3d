@@ -408,5 +408,16 @@ export class ContainerScene{
     // Doors, windows and AC only appear once fully unfolded.
     const opened=e<.02;this.open.visible=opened;this.solid.visible=!opened;if(this.room)this.room.visible=opened;
   }
+  // Render one still image of a configuration from a given angle (used by the technical sheet), then restore the view.
+  capture(cfg,az,el,opts={}){
+    const cam=this.camera,pos=cam.position.clone(),tgt=this.controls.target.clone(),pk=this.packT;
+    this.build(cfg);this.packT=0;this.applyPack();this.look(az,el,{...opts,instant:true});this.controls.update();
+    this.renderer.render(this.scene,cam);
+    // The canvas is transparent: flatten it on the viewer's light background before saving as JPEG.
+    const src=this.renderer.domElement,c=document.createElement('canvas');c.width=src.width;c.height=src.height;const x=c.getContext('2d');
+    const g=x.createLinearGradient(0,0,0,c.height);g.addColorStop(0,'#eef3f7');g.addColorStop(.58,'#f7f8f6');g.addColorStop(1,'#e9ecea');
+    x.fillStyle=g;x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0);const url=c.toDataURL('image/jpeg',.9);
+    this.packT=pk;cam.position.copy(pos);this.controls.target.copy(tgt);this.controls.update();return url;
+  }
   snapshot(){this.renderer.render(this.scene,this.camera);return new Promise(r=>this.renderer.domElement.toBlob(r,'image/png'));}
 }
