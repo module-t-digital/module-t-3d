@@ -202,9 +202,16 @@ export class ContainerScene{
     }
     piece(cursor,f.len-POST,yb,yt);
     piece(POST,f.len-POST,yb,yt,this.solid,false);
-    // Inner face so the cabin reads as closed through the glass.
-    const inner=new THREE.Mesh(new THREE.PlaneGeometry(f.len-2*POST,yt-yb),this.mat.inner);
-    inner.position.copy(at(f.len/2,(yb+yt)/2,INSET+PANEL_T+.002));inner.lookAt(inner.position.clone().sub(n));this.open.add(inner);
+    // Inner face of the wall, with the same openings, so doors and windows show from inside too.
+    const innerPiece=(u0,u1,y0,y1)=>{if(u1-u0<.005||y1-y0<.005)return;
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(u1-u0,y1-y0),this.mat.inner);
+      m.position.copy(at((u0+u1)/2,(y0+y1)/2,INSET+PANEL_T+.002));m.lookAt(m.position.clone().sub(n));this.open.add(m);};
+    cursor=POST;
+    for(const op of openings){
+      const u0=op.u-op.width/2,u1=op.u+op.width/2;
+      innerPiece(cursor,u0,yb,yt);innerPiece(u0,u1,yb,Math.max(yb,op.bottom));innerPiece(u0,u1,op.bottom+op.height,yt);cursor=u1;
+    }
+    innerPiece(cursor,f.len-POST,yb,yt);
     for(const it of items)this.buildItem(it,a,n,o,rot);
   }
   buildItem(it,a,n,o,rot){
@@ -219,7 +226,6 @@ export class ContainerScene{
       for(const [w,h,x,y] of [[W,fr,0,fr/2],[W,fr,0,Hh-fr/2],[fr,Hh,-W/2+fr/2,Hh/2],[fr,Hh,W/2-fr/2,Hh/2],[fr*.8,Hh-2*fr,0,Hh/2]])pick(add(w,h,.07,this.mat.pvc,x,y,d-.005));
       for(const x of [-W/4+fr*.1,W/4-fr*.1])pick(add(W/2-fr*1.4,Hh-2*fr,.01,this.mat.glass,x,Hh/2,d-.03,false));
       add(W+.08,.035,.12,this.mat.metal,0,-.018,d+.03);
-      add(W-.02,Hh-.02,.01,this.mat.dark,0,Hh/2,d-PANEL_T,false);
       if(it.type==='window'&&this.extras.shutters){add(W+.1,.17,.16,this.mat.frame,0,Hh+.03,d+.09);for(const x of [-W/2-.03,W/2+.03])add(.035,Hh,.05,this.mat.frame,x,Hh/2,d+.03,false);}
       if(it.type==='window'&&this.extras.bars){for(let i=1;i<6;i++)add(.016,Hh-.04,.016,this.mat.metal,-W/2+W*i/6,Hh/2,d+.05,false);for(const y of [.18,Hh-.18])add(W-.02,.03,.02,this.mat.metal,0,y,d+.05,false);}
     }else if(it.type==='door'){
@@ -228,6 +234,10 @@ export class ContainerScene{
       pick(add(W,Hh,.05,this.mat.door,0,Hh/2,d-.02));
       add(.03,.2,.02,this.mat.metal,W/2-.09,1.0,d+.015);add(.14,.022,.03,this.mat.metal,W/2-.13,1.06,d+.035);
       for(const y of [.25,Hh-.25])add(.025,.11,.03,this.mat.metal,-W/2+.01,y,d+.012);
+      // room side: lining around the opening and a lever handle
+      const zi=d-PANEL_T-.004;
+      for(const [w,h,x,y] of [[W+.1,.05,0,Hh+.025],[.05,Hh+.05,-W/2-.025,(Hh+.05)/2],[.05,Hh+.05,W/2+.025,(Hh+.05)/2]])add(w,h,.012,this.mat.dark,x,y,zi,false);
+      add(.03,.2,.02,this.mat.metal,W/2-.09,1.0,d-.055,false);add(.14,.022,.03,this.mat.metal,W/2-.13,1.06,d-.075,false);
     }else if(it.type==='ac'){
       const bw=W,bh=Hh,bd=.3,z=.02+bd/2;
       pick(add(bw,bh,bd,this.mat.acBody,0,bh/2,z));
