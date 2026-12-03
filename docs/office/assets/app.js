@@ -40,7 +40,7 @@ const STR={
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
-    planKept:'{id} interior applied. Your own doors and windows were kept.',planOpenings:'Also place doors and windows as on the plan',
+    planKept:'{id} interior applied. Your own doors and windows were kept.',planKeptMoved:'{id} interior applied. Your own doors and windows were kept; {n} of them moved slightly because a partition or furniture was in the way.',planOpenings:'Also place doors and windows as on the plan',
     noSpace:'There is no free space for this item. Move or remove something first.',noRotate:'There is no room to rotate it here. Move it first.',
     noWallSpace:'There is no free line across the cabin for a partition. Move some furniture first.',
     planNote:'Layouts are taken from the Module-T catalogue plans; positions are approximate.',
@@ -91,7 +91,7 @@ const STR={
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
-    planKept:'{id} iç yerleşimi uygulandı. Kendi kapı ve pencerelerin korundu.',planOpenings:'Kapı ve pencereleri de plana göre yerleştir',
+    planKept:'{id} iç yerleşimi uygulandı. Kendi kapı ve pencerelerin korundu.',planKeptMoved:'{id} iç yerleşimi uygulandı. Kendi kapı ve pencerelerin korundu; {n} tanesi bir bölme veya eşyaya denk geldiği için biraz kaydırıldı.',planOpenings:'Kapı ve pencereleri de plana göre yerleştir',
     noSpace:'Bu eşya için boş yer yok. Önce bir şeyi taşı veya kaldır.',noRotate:'Burada döndürmeye yer yok. Önce biraz taşı.',
     noWallSpace:'Bölme duvarı için boş bir hat yok. Önce bazı eşyaları taşı.',
     planNote:'Yerleşimler Module-T kataloğundaki planlardan alınmıştır; konumlar yaklaşıktır.',
@@ -185,10 +185,20 @@ function applyPlan(p){
   const t=T(),keep=S.openEdited;$('int-status').textContent='';
   S.furn=p.items.map(i=>clampItem({...i,id:nextId++}));
   S.parts=p.walls.map(w=>clampWall({id:nextId++,a:[...w.a],b:[...w.b],door:w.door?{...w.door}:null}));
-  if(!keep)planOpenings(p);S.kept=keep;
+  let shifted=0;
+  if(!keep)planOpenings(p);
+  else{ // the visitor's own doors/windows stay, but any that a partition or furniture of the new plan would block move along their wall
+    for(const it of [...S.items]){
+      if(!ITEMS[it.type].opening||!openingBlocked(it.wall,it.type,it.u))continue;
+      S.items=S.items.filter(i=>i!==it);const v=nearestFit(it.wall,it.type,it.u);
+      if(v!==undefined){S.items.push({...it,u:v});shifted++;}
+      else{planOpenings(p);shifted=-1;break;} // no room on that wall: fall back to the plan's own doors and windows
+    }
+  }
+  S.kept=keep&&shifted>=0;
   S.plan=p.id;S.edited=false;S.sel=null;
   autoElectrics(Math.max(2,S.furn.filter(i=>i.t==='desk').length),LIGHTS[S.size.id]||2);
-  $('plan-status').textContent=(keep?t.planKept:t.planApplied).replace('{id}',p.id);rebuild();say(p.id);
+  $('plan-status').textContent=(!S.kept?t.planApplied:shifted>0?t.planKeptMoved.replace('{n}',shifted):t.planKept).replace('{id}',p.id);rebuild();say(p.id);
 }
 function chooseEmpty(){resetInterior();$('plan-status').textContent='';$('int-status').textContent='';rebuild();}
 function usePlanOpenings(){const p=PLANS.find(q=>q.id===S.plan);if(!p)return;planOpenings(p);$('plan-status').textContent=T().planApplied.replace('{id}',p.id);rebuild();}
