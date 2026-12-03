@@ -2,7 +2,7 @@
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
-import {sheetHtml,COMPANIES} from './sheet.js?v=5';
+import {sheetHtml,COMPANIES} from './sheet.js?v=6';
 
 const STR={
   en:{
@@ -35,8 +35,8 @@ const STR={
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
     addSmallWin:'WC window',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
-    extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tTh:'Thickness',tFloor:'Floor',
-    insPu:'Polyurethane',insRw:'Rock wool',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamTitle:'Module-T team sign-in',teamText:'This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.',teamPwL:'Team password',teamGo:'Sign in',teamSkip:'Continue as visitor',teamBad:'Wrong password.',teamOk:'Team mode on',teamMode:'Team mode',teamOut:'Sign out',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
+    extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tFloor:'Floor',
+    insStd:'Standard (walls 50 mm PU, ceiling 40 mm PU)',insPu:'100 mm polyurethane (walls, ceiling) + floor',insRw:'100 mm rock wool (walls, ceiling) + floor',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamTitle:'Module-T team sign-in',teamText:'This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.',teamPwL:'Team password',teamGo:'Sign in',teamSkip:'Continue as visitor',teamBad:'Wrong password.',teamOk:'Team mode on',teamMode:'Team mode',teamOut:'Sign out',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
@@ -86,8 +86,8 @@ const STR={
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
     addSmallWin:'WC penceresi',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
-    extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tTh:'Kalınlık',tFloor:'Zemin',
-    insPu:'Poliüretan',insRw:'Taş yünü',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamTitle:'Module-T ekip girişi',teamText:'Bu bağlantı ekip içi araçları (teknik föy) açar. Şifre girmezsen konfigüratör normal müşteri görünümünde açılır.',teamPwL:'Ekip şifresi',teamGo:'Giriş yap',teamSkip:'Müşteri görünümüyle devam et',teamBad:'Şifre yanlış.',teamOk:'Ekip modu açık',teamMode:'Ekip modu',teamOut:'Çıkış',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
+    extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tFloor:'Zemin',
+    insStd:'Standart (duvar 50 mm PU, tavan 40 mm PU)',insPu:'100 mm poliüretan (duvar, tavan) + zemin',insRw:'100 mm taş yünü (duvar, tavan) + zemin',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamTitle:'Module-T ekip girişi',teamText:'Bu bağlantı ekip içi araçları (teknik föy) açar. Şifre girmezsen konfigüratör normal müşteri görünümünde açılır.',teamPwL:'Ekip şifresi',teamGo:'Giriş yap',teamSkip:'Müşteri görünümüyle devam et',teamBad:'Şifre yanlış.',teamOk:'Ekip modu açık',teamMode:'Ekip modu',teamOut:'Çıkış',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
@@ -115,7 +115,8 @@ const LIGHTS={'3000':1,'6000':2,'10000':3};
 const S={lang:'en',delivery:null,packed:false,size:SIZES[1],frame:'white',panel:'white',items:[],wall:'front',step:0,dims:true,
   plan:null,edited:false,furn:[],parts:[],sel:null,openEdited:false,kept:false,opts:null};
 // Extra options: shutters, bars, pmr, h = net internal height (cm) are offered to visitors; ins/th/floor only to the internal team.
-const OPTS0={shutters:false,bars:false,pmr:false,h:240,ins:'pu',th:50,floor:'std'};S.opts={...OPTS0};
+// ins: 'std' (walls 50 mm PU, ceiling 40 mm PU, no floor insulation) or the 100 mm package 'pu100' / 'rw100' (walls and ceiling 100 mm, floor 100 mm rock wool).
+const OPTS0={shutters:false,bars:false,pmr:false,h:240,ins:'std',floor:'std'};S.opts={...OPTS0};
 // Effective size: a higher ceiling makes the cabin taller.
 const sz=()=>({...S.size,height:+(S.size.height+(S.opts.h-240)/100).toFixed(2)});
 let scene=null,nextId=1;
@@ -355,7 +356,7 @@ const snap=()=>JSON.stringify({d:S.delivery,z:S.size.id,f:S.frame,p:S.panel,i:S.
 function record(){const s=snap();if(CUR!==null&&s!==CUR){HIST.push(CUR);if(HIST.length>200)HIST.shift();}CUR=s;}
 function restore(json){
   const o=JSON.parse(json);
-  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,opts:{...OPTS0,...(o.op||{})},openEdited:o.oe,kept:o.k,sel:null});
+  Object.assign(S,{delivery:o.d,size:SIZES.find(x=>x.id===o.z)||SIZES[1],frame:o.f,panel:o.p,items:o.i,plan:o.pl,edited:o.e,furn:o.fu,parts:o.pa,opts:{...OPTS0,...(o.op||{}),ins:['std','pu100','rw100'].includes(o.op?.ins)?o.op.ins:'std'},openEdited:o.oe,kept:o.k,sel:null});
   CUR=json;$('plan-status').textContent='';$('int-status').textContent='';$('add-status').textContent='';
   if(S.packed&&S.delivery!=='flatpack')setPacked(false);
   if(!S.delivery&&S.step>0)setStep(0);else rebuild();
@@ -585,10 +586,10 @@ function closeSheet(){$('sheet').hidden=true;document.body.classList.remove('she
 $('sheet-form').addEventListener('input',e=>{
   const f=$('sheet-form'),n=e.target.name;
   if(['shutters','bars','pmr'].includes(n))S.opts[n]=e.target.checked;
-  else if(['h','th'].includes(n))S.opts[n]=+e.target.value;else if(['ins','floor'].includes(n))S.opts[n]=e.target.value;
+  else if(n==='h')S.opts.h=+e.target.value;else if(['ins','floor'].includes(n))S.opts[n]=e.target.value;
   renderSheet();
 });
-function syncSheetOpts(){const f=$('sheet-form');for(const k of ['shutters','bars','pmr'])f[k].checked=S.opts[k];for(const k of ['h','th','ins','floor'])f[k].value=String(S.opts[k]);}
+function syncSheetOpts(){const f=$('sheet-form');for(const k of ['shutters','bars','pmr'])f[k].checked=S.opts[k];for(const k of ['h','ins','floor'])f[k].value=String(S.opts[k]);}
 $('sheet-close').addEventListener('click',closeSheet);
 $('sheet-print').addEventListener('click',()=>{const f=$('sheet-form');useRef(f.ref.value);try{localStorage.setItem('mt-sheet-by',f.by.value);}catch{}
   const t=document.title;document.title=f.ref.value+'_TECHNICAL_SHEET';window.print();document.title=t;});

@@ -27,15 +27,17 @@ const GENERAL = [
     'Thermal transmittance: external wall K = 0.47 kcal/m²·h·°C · internal wall K = 0.45 kcal/m²·h·°C · floor K = 3.85 kcal/m²·h·°C',
     'Floor load capacity: 200 kg/m² (option: reinforced floor)']],
   ['3. External and internal walls',[
-    'Sandwich panels with 50 mm polyurethane or rock wool insulation (option: 60 or 100 mm)',
+    'Sandwich panels with 50 mm polyurethane insulation (option: 100 mm polyurethane or rock wool)',
     'Finish: 0.50 mm galvanised steel sheet, inside and outside',
     'External height: 2,600 mm · net internal height: 2,400 mm (option: 2,500 / 2,600 / 2,700 mm)']],
   ['4. Structure and floor',[
     'Galvanised and painted steel structure and chassis',
     'Floor covering: 2.5 mm PVC on 16 mm cement fibreboard – fire rating A1, non-combustible',
+    'Floor insulation: none as standard; 100 mm rock wool with the 100 mm insulation option',
     'Floor load: 200 kg/m² (option: reinforced floor)']],
-  ['5. Ceiling',[
-    '50 mm polyurethane sandwich panel',
+  ['5. Ceiling and roof',[
+    'Ceiling: 40 mm polyurethane sandwich panel (option: 100 mm polyurethane or rock wool) · roof: 50 mm polyurethane',
+    'Insulation option: when any element is 100 mm, walls, ceiling and floor are all insulated to 100 mm',
     'Steel frame: profile 120 × 150 × 1.5 mm · C-profile 80 × 50 × 1.5 mm, galvanised',
     'Perimeter U-frame draining rainwater through the four corners']],
   ['6. Doors',[
@@ -199,17 +201,19 @@ export function projectSpec(S,COLOURS){
   const cnt=k=>S.items.filter(i=>i.type===k).length,fc=t=>S.furn.filter(i=>i.t===t).length;
   const frame=COLOURS.find(c=>c.id===S.frame),panel=COLOURS.find(c=>c.id===S.panel);
   const L=S.size.length,D=S.size.depth,wet=S.furn.some(i=>WET.has(i.t)),doorsIn=S.parts.filter(w=>w.door).length;
-  const o=S.opts||{},ins=o.ins==='rw'?'rock wool':'polyurethane',th=o.th||50,hIn=o.h||240;
+  // Insulation: standard = walls 50 mm PU, ceiling 40 mm PU, roof 50 mm PU, no floor insulation.
+  // 100 mm package (any element at 100 mm means all): walls and ceiling 100 mm PU or rock wool, floor 100 mm rock wool.
+  const o=S.opts||{},big=o.ins==='pu100'||o.ins==='rw100',ins=o.ins==='rw100'?'rock wool':'polyurethane',th=big?100:50,hIn=o.h||240;
   const b=[];
-  b.push(['Walls (external and internal)',`${ins}-insulated sandwich panels, ${th} mm; painted galvanised steel faces 0.50 mm; colour ${panel.ral}.`]);
+  b.push(['Walls (external and internal)',`${ins}-insulated sandwich panels, ${th} mm${big?' (option)':''}; painted galvanised steel faces 0.50 mm; colour ${panel.ral}.`]);
   b.push(['Heights',`net internal height ${(hIn*10).toLocaleString('en-GB')} mm${hIn!==240?' (option)':''}; external height ${Math.round(S.size.height*1000).toLocaleString('en-GB')} mm.`]);
   b.push(['Frame and corner posts',`galvanised steel, painted ${frame.ral}.`]);
-  b.push(['Ceiling','polyurethane-insulated sandwich panel, painted galvanised steel 0.50 mm, RAL 9002.']);
+  b.push(['Ceiling',`${big?`${ins}-insulated sandwich panel, 100 mm (option)`:'polyurethane-insulated sandwich panel, 40 mm'}, painted galvanised steel 0.50 mm, RAL 9002; roof 50 mm polyurethane.`]);
   if(cnt('window'))b.push(['Windows',`${cnt('window')} × PVC tilt-and-turn, double glazing 4+12+4 mm, 970 × 1,200 mm${o.shutters?'; with roller shutters (option)':''}${o.bars?'; with security bars (option)':''}.`]);
   if(cnt('wcwindow'))b.push(['Sanitary windows',`${cnt('wcwindow')} × PVC bottom-hung, obscured double glazing, 600 × 400 mm.`]);
   if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${panel.ral}, polyurethane insulation, 845 × 1,960 mm${o.pmr?', accessible (PMR) version (option)':''}; stainless steel handle and lock, 3 keys per door.`]);
   if(S.parts.length)b.push(['Interior partitions',`${plural(S.parts.length,'partition wall','partition walls')}, 50 mm sandwich panel${doorsIn?`, with ${plural(doorsIn,'interior door','interior doors')} 840 × 1,960 mm`:''}.`]);
-  b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm; ${o.floor==='rf'?'reinforced floor (option)':'load capacity 200 kg/m²'}${wet?'; floor drain in sanitary areas':''}.`]);
+  b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm; ${big?'100 mm rock wool floor insulation (option); ':''}${o.floor==='rf'?'reinforced floor (option)':'load capacity 200 kg/m²'}${wet?'; floor drain in sanitary areas':''}.`]);
   const el=[`1 × CE distribution board per module`,`${plural(fc('socket'),'double socket','double sockets')} (positions on the plan)`,`${fc('light')} × LED light fitting 2 × 36 W (positions on the plan)`,
     `${plural(cnt('door'),'exterior round light','exterior round lights')} 15 W above the entrance door${cnt('door')>1?'s':''}`];
   if(fc('acin')||cnt('ac'))el.push(`air conditioning: ${fc('acin')} indoor unit${fc('acin')===1?'':'s'}, ${cnt('ac')} outdoor unit${cnt('ac')===1?'':'s'}`);

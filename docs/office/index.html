@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=18"></script>
+<script type="module" src="./assets/app.js?v=19"></script>
 </head>
 <body>
 <main class="app">
@@ -234,8 +234,7 @@
     <label><span data-i18n="sheetProject">Project / site</span><input name="project"></label>
     <label><span data-i18n="sheetBy">Prepared by</span><input name="by"></label>
     <fieldset class="tech"><legend data-i18n="techTitle">Technical options (internal)</legend>
-      <label><span data-i18n="tIns">Insulation</span><select name="ins"><option value="pu" data-i18n="insPu">Polyurethane</option><option value="rw" data-i18n="insRw">Rock wool</option></select></label>
-      <label><span data-i18n="tTh">Thickness</span><select name="th"><option value="50">50 mm</option><option value="60">60 mm</option><option value="100">100 mm</option></select></label>
+      <label><span data-i18n="tIns">Insulation</span><select name="ins"><option value="std" data-i18n="insStd">Standard (walls 50 mm PU, ceiling 40 mm PU)</option><option value="pu100" data-i18n="insPu">100 mm polyurethane (walls, ceiling) + floor</option><option value="rw100" data-i18n="insRw">100 mm rock wool (walls, ceiling) + floor</option></select></label>
       <label><span data-i18n="tFloor">Floor</span><select name="floor"><option value="std" data-i18n="floorStd">Standard (200 kg/m²)</option><option value="rf" data-i18n="floorRf">Reinforced</option></select></label>
       <label><span data-i18n="exHeight">Internal height</span><select name="h"><option value="240">240 cm</option><option value="250">250 cm</option><option value="260">260 cm</option><option value="270">270 cm</option></select></label>
       <label class="cb"><input type="checkbox" name="shutters"><span data-i18n="exShutters">Roller shutters</span></label>
