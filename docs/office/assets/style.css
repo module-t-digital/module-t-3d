@@ -357,3 +357,16 @@ select.mini{width:auto;padding:6px 30px 6px 10px;font-size:13px}
 .sheet-bar .tech select{width:auto;padding:7px 30px 7px 9px;font-size:13px}
 .sheet-bar .tech .cb{flex-direction:row;align-items:center;gap:6px;font-size:12px;color:var(--text)}
 .sheet-bar .tech .cb input{accent-color:var(--red);width:16px;height:16px}
+/* Team sign-in */
+.team-login{position:fixed;inset:0;z-index:2100;background:#1b2a3a8c;display:flex;align-items:center;justify-content:center;padding:20px}
+.team-login[hidden]{display:none}
+.team-card{background:#fff;border-radius:12px;padding:26px 26px 18px;width:min(380px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px #0003}
+.team-logo{height:30px;width:auto;align-self:flex-start}
+.team-card h2{margin:4px 0 0;font-size:18px;color:var(--ink)}
+.team-card p{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
+.team-card label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--text)}
+.team-card input{border:1px solid #d6dde3;border-radius:8px;padding:10px 12px;font:inherit;font-size:14px}
+.team-card .cta{width:100%}.team-card .link{align-self:center;margin-top:2px}
+.team-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#2e7d4f;background:#e7f4ec;border:1px solid #bfe1cc;border-radius:14px;padding:4px 10px;margin-left:10px;vertical-align:middle}
+.team-badge[hidden]{display:none}.team-badge .link{font-size:12px}
+.team-badge{font-family:Montserrat,sans-serif;letter-spacing:0;font-weight:500;line-height:1.2}.team-badge b{font-weight:700}.team-card .cta{padding:13px 16px;font-size:14px}

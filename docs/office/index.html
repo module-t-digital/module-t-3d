@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=15">
+<link rel="stylesheet" href="./assets/style.css?v=17">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,14 +19,14 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=17"></script>
+<script type="module" src="./assets/app.js?v=18"></script>
 </head>
 <body>
 <main class="app">
   <header class="top">
     <div class="title">
       <p class="eyebrow" data-i18n="eyebrow">Office containers</p>
-      <h1><span class="h1-main" data-i18n="title">Configurator</span> <span id="head-ref">OC-A6000</span></h1>
+      <h1><span class="h1-main" data-i18n="title">Configurator</span> <span id="head-ref">OC-A6000</span> <span class="team-badge" id="team-badge" hidden><b data-i18n="teamMode">Team mode</b> · <button class="link" id="team-out" data-i18n="teamOut">Sign out</button></span></h1>
     </div>
     <div class="top-actions">
       <div class="lang" role="group" aria-label="Language">
@@ -215,6 +215,17 @@
     <button class="cta cta-main" type="submit" id="form-submit"><span data-i18n="fSubmit">Send request</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </form>
 </dialog>
+<div class="team-login" id="team-login" hidden>
+  <form class="team-card" id="team-form">
+    <img src="./assets/module-t-logo.png" alt="Module-T" class="team-logo">
+    <h2 data-i18n="teamTitle">Module-T team sign-in</h2>
+    <p data-i18n="teamText">This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.</p>
+    <label><span data-i18n="teamPwL">Team password</span><input type="password" id="team-pw" autocomplete="current-password"></label>
+    <p class="status warn" id="team-err" role="alert"></p>
+    <button type="submit" class="cta" data-i18n="teamGo">Sign in</button>
+    <button type="button" class="link" id="team-skip" data-i18n="teamSkip">Continue as visitor</button>
+  </form>
+</div>
 <div class="sheet" id="sheet" hidden>
   <form class="sheet-bar" id="sheet-form" onsubmit="return false">
     <label><span data-i18n="sheetRef">Reference</span><input name="ref"></label>

@@ -36,7 +36,7 @@ const STR={
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
     addSmallWin:'WC window',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
     extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tTh:'Thickness',tFloor:'Floor',
-    insPu:'Polyurethane',insRw:'Rock wool',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamPw:'Module-T team password:',teamBad:'Wrong password.',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
+    insPu:'Polyurethane',insRw:'Rock wool',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamTitle:'Module-T team sign-in',teamText:'This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.',teamPwL:'Team password',teamGo:'Sign in',teamSkip:'Continue as visitor',teamBad:'Wrong password.',teamOk:'Team mode on',teamMode:'Team mode',teamOut:'Sign out',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
     planEmpty:'Empty interior',planEmptySub:'Furnish it yourself',wetTag:'WC',
     planApplied:'{id} applied. Doors and windows were placed as on the plan; you can change them in step 5.',
@@ -87,7 +87,7 @@ const STR={
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
     addSmallWin:'WC penceresi',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
     extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tTh:'Kalınlık',tFloor:'Zemin',
-    insPu:'Poliüretan',insRw:'Taş yünü',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamPw:'Module-T ekip şifresi:',teamBad:'Şifre yanlış.',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
+    insPu:'Poliüretan',insRw:'Taş yünü',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamTitle:'Module-T ekip girişi',teamText:'Bu bağlantı ekip içi araçları (teknik föy) açar. Şifre girmezsen konfigüratör normal müşteri görünümünde açılır.',teamPwL:'Ekip şifresi',teamGo:'Giriş yap',teamSkip:'Müşteri görünümüyle devam et',teamBad:'Şifre yanlış.',teamOk:'Ekip modu açık',teamMode:'Ekip modu',teamOut:'Çıkış',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
     planEmpty:'Boş iç mekân',planEmptySub:'Kendin döşe',wetTag:'WC',
     planApplied:'{id} uygulandı. Kapı ve pencereler plandaki yerlerine kondu; 5. adımda değiştirebilirsin.',
@@ -535,16 +535,25 @@ $('quote-close').addEventListener('click',()=>$('quote-dialog').close());
 const TEAM_HASH='b7461ee015d8c7268b60d0e01ec60d79a50fdd97a8e065e6b37a5dace5dfda45';
 let INTERNAL=false;
 async function sha256(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function setInternal(on){INTERNAL=on;$('sheet-open').hidden=!on;$('team-badge').hidden=!on;}
+// Team sign-in card (only with ?internal=1). Cancelling simply continues in the normal visitor view.
 async function initInternal(){
   const v=new URLSearchParams(location.search).get('internal');
   try{
+    localStorage.removeItem('mt-internal');
     if(v==='0')localStorage.removeItem('mt-team');
-    if(localStorage.getItem('mt-team')===TEAM_HASH)INTERNAL=true;
-    else if(v==='1'){const pw=window.prompt(T().teamPw);if(pw&&await sha256(pw.trim())===TEAM_HASH){localStorage.setItem('mt-team',TEAM_HASH);INTERNAL=true;}else if(pw)window.alert(T().teamBad);}
+    if(localStorage.getItem('mt-team')===TEAM_HASH){setInternal(true);return;}
   }catch{}
-  localStorage.removeItem?.('mt-internal');
-  $('sheet-open').hidden=!INTERNAL;
+  setInternal(false);
+  if(v==='1'){$('team-login').hidden=false;setTimeout(()=>$('team-pw').focus(),50);}
 }
+$('team-form').addEventListener('submit',async e=>{
+  e.preventDefault();const pw=$('team-pw').value.trim();
+  if(pw&&await sha256(pw)===TEAM_HASH){try{localStorage.setItem('mt-team',TEAM_HASH);}catch{}$('team-login').hidden=true;setInternal(true);say(T().teamOk);}
+  else{$('team-err').textContent=T().teamBad;$('team-pw').select();}
+});
+$('team-skip').addEventListener('click',()=>{$('team-login').hidden=true;});
+$('team-out').addEventListener('click',()=>{try{localStorage.removeItem('mt-team');}catch{}setInternal(false);closeSheet();});
 const pad=n=>String(n).padStart(2,'0');
 // Reference: company prefix + YYMM + running number for the month (kept per browser, editable).
 function suggestRef(company='uk'){
