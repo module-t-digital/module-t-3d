@@ -161,3 +161,17 @@ export function innerDoorZones(walls){
   }
   return out;
 }
+
+// ---------- Rooms: areas between outer walls and partitions (doorways count as closed) ----------
+// Returns [{x,y,area}] in plan cm / m², for rooms of at least 0.5 m².
+export function roomAreas(L,D,walls){
+  const c=5,nx=Math.round(L/c),ny=Math.round(D/c),g=new Int32Array(nx*ny);
+  for(const w of walls){const [x0,y0,x1,y1]=wallRect(w);
+    for(let i=Math.max(0,Math.floor(x0/c));i<Math.min(nx,Math.ceil(x1/c));i++)for(let j=Math.max(0,Math.floor(y0/c));j<Math.min(ny,Math.ceil(y1/c));j++)g[j*nx+i]=-1;}
+  const out=[];let id=0;
+  for(let s=0;s<nx*ny;s++){if(g[s])continue;id++;const st=[s];g[s]=id;let n=0,sx=0,sy=0;
+    while(st.length){const k=st.pop(),i=k%nx,j=(k-i)/nx;n++;sx+=i;sy+=j;
+      for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=nx||b>=ny)continue;const q=b*nx+a;if(!g[q]){g[q]=id;st.push(q);}}}
+    const area=n*c*c/10000;if(area>=.5)out.push({x:(sx/n+.5)*c,y:(sy/n+.5)*c,area});}
+  return out;
+}

@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=22">
+<link rel="stylesheet" href="./assets/style.css?v=23">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=27"></script>
+<script type="module" src="./assets/app.js?v=29"></script>
 </head>
 <body>
 <main class="app">
@@ -57,6 +57,7 @@
         </div>
         <div class="pack-label" id="pack-label" hidden></div>
         <img class="stage-mark" src="./assets/module-t-logo.png" alt="" aria-hidden="true" width="720" height="145">
+        <div class="room-tip" id="room-tip" hidden></div>
         <div class="furn-chip" id="furn-chip" data-i18n="furnChip" hidden>Furniture is illustrative – not included</div>
         <div class="reason" id="reason" role="status" aria-live="polite"></div>
         <p class="hint" id="hint">Drag to rotate · tap a wall to select it</p>
@@ -145,6 +146,7 @@
           <b id="sel-name"></b>
           <button class="btn" id="sel-rot"><span aria-hidden="true">↻</span> <span data-i18n="rotate">Rotate</span></button>
           <button class="btn" id="sel-door">Add door</button>
+          <div class="stepper sel-len" id="sel-dpos" hidden><span data-i18n="doorPos">Door position</span><button class="icon" id="dpos-m" aria-label="−10 cm">‹</button><button class="icon" id="dpos-p" aria-label="+10 cm">›</button></div>
           <div class="stepper sel-len" id="sel-len" hidden><span data-i18n="length">Length</span><button class="icon" id="len-m" aria-label="−10 cm">−</button><output id="n-len"></output><button class="icon" id="len-p" aria-label="+10 cm">+</button></div>
           <button class="btn del" id="sel-del"><span aria-hidden="true">×</span> <span data-i18n="remove">Remove</span></button>
         </div>

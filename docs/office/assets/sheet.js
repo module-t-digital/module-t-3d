@@ -5,7 +5,7 @@
 // Builds A4 pages from the current configuration: plan + front view, elevations, project specification,
 // 3D views and the general specification. Printed to PDF with the browser (one page per sheet).
 
-import {FURN,WET,itemRect} from './plans.js?v=5';
+import {FURN,WET,itemRect,roomAreas} from './plans.js?v=6';
 
 // ---------- Company data (one entry per Module-T company; only UK is used for now) ----------
 export const COMPANIES = {
@@ -143,6 +143,7 @@ export function planSvg(S,SIZES,ITEMS){
     const wx=s.x1===0?0:s.x1===L?L-T:0,wy=s.y1===0?0:s.y1===D?D-T:0;
     if(it.type==='door'){
       // exterior doors open outwards; hinge at the first end of the segment
+      if(it.hinge==='r')Object.assign(s,{x1:s.x2,y1:s.y2,x2:s.x1,y2:s.y1});
       const w=sp.width*100,ex=s.x1+s.nx*w,ey=s.y1+s.ny*w;
       const sweep=((s.x2-s.x1)*s.ny-(s.y2-s.y1)*s.nx)>0?1:0;
       o.push(`<line x1="${s.x1}" y1="${s.y1}" x2="${ex}" y2="${ey}" class="leaf"/><path d="M${ex} ${ey}A${w} ${w} 0 0 ${sweep} ${s.x2} ${s.y2}" class="swing"/>`);
@@ -160,17 +161,11 @@ export function planSvg(S,SIZES,ITEMS){
     return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="dl"/>${tk(x1,y1)}${tk(x2,y2)}${t}`;
   };
   const vx=[...new Set(S.parts.filter(w=>w.a[0]===w.b[0]).map(w=>w.a[0]))].sort((a,b)=>a-b);
-  o.push(dim(0,-55,L,-55,L,true),dim(0,D+45,L,D+45,L,true),dim(-45,0,-45,D,D,false),dim(L+55,0,L+55,D,D,false));
+  o.push(dim(0,-55,L,-55,L,true),dim(0,D+66,L,D+66,L,true),dim(-45,0,-45,D,D,false),dim(L+55,0,L+55,D,D,false));
   if(vx.length){const xs=[0,...vx,L];for(let i=0;i<xs.length-1;i++)o.push(dim(xs[i],-30,xs[i+1],-30,Math.round(xs[i+1]-xs[i]),true));}
   for(const x of [0,L])o.push(`<line x1="${x}" y1="-62" x2="${x}" y2="-4" class="ext"/>`);
-  // room areas: rooms between full-depth vertical partitions (gross, as on the catalogue plans)
-  const full=S.parts.filter(w=>w.a[0]===w.b[0]&&Math.abs(w.b[1]-w.a[1])>=D-2).map(w=>w.a[0]).sort((a,b)=>a-b);
-  const xs=[0,...full,L];
-  for(let i=0;i<xs.length-1;i++){const w=xs[i+1]-xs[i];if(w<60)continue;
-    // keep the label clear of horizontal partitions inside this room
-    const hy=S.parts.filter(p=>p.a[1]===p.b[1]&&Math.max(p.a[0],p.b[0])>xs[i]+5&&Math.min(p.a[0],p.b[0])<xs[i+1]-5).map(p=>p.a[1]);
-    let y=D/2+8;if(hy.some(v=>Math.abs(v-y)<30))y=Math.max(...hy)+(D-Math.max(...hy))/2+8;
-    o.push(`<text x="${(xs[i]+xs[i+1])/2}" y="${y}" class="area">${n2(w*D/10000)} m²</text>`);}
+  // room areas (rooms enclosed by outer walls and partitions)
+  for(const r of roomAreas(L,D,S.parts))o.push(`<text x="${r.x}" y="${r.y+8}" class="area">${n2(r.area)} m²</text>`);
   return `<svg viewBox="${vb}" class="plan-svg" style="--fs:${Math.max(11,L/48)}px" xmlns="http://www.w3.org/2000/svg">${o.join('')}</svg>`;
 }
 
@@ -189,7 +184,7 @@ export function elevationSvg(S,ITEMS,wall,d0={}){
     const sp=ITEMS[it.type],w=sp.width*100,h=sp.height*100,x=it.u*100-w/2,y=H-sp.bottom*100-h;
     if(it.type==='door'){
       o.push(`<rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+4}" class="dframe"/><rect x="${x}" y="${y}" width="${w}" height="${h}" class="dleaf"/>`);
-      o.push(`<rect x="${x+w-14}" y="${y+h-104}" width="4" height="18" class="hw"/><circle cx="${x+w/2}" cy="${y-22}" r="9" class="lamp"/>`);
+      o.push(`<rect x="${it.hinge==='r'?x+10:x+w-14}" y="${y+h-104}" width="4" height="18" class="hw"/><circle cx="${x+w/2}" cy="${y-22}" r="9" class="lamp"/>`);
     }else if(sp.opening){
       o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="wframe"/><rect x="${x+6}" y="${y+6}" width="${w/2-9}" height="${h-12}" class="pane"/><rect x="${x+w/2+3}" y="${y+6}" width="${w/2-9}" height="${h-12}" class="pane"/>`);
     }else o.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" class="acu"/><circle cx="${x+w*.36}" cy="${y+h/2}" r="${h*.33}" class="l"/>`);

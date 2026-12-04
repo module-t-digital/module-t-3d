@@ -7,7 +7,7 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {CSS2DRenderer,CSS2DObject} from './vendor/CSS2DRenderer.js';
 import {ITEMS} from './config.js';
-import {FURN} from './plans.js?v=5';
+import {FURN} from './plans.js?v=6';
 
 const POST=0.16,BASE=0.22,TOP=0.22,INSET=0.035,PANEL_T=0.06,RIB=0.25;
 
@@ -75,6 +75,7 @@ export class ContainerScene{
       selBad:new THREE.MeshBasicMaterial({color:0xd0273e,transparent:true,opacity:.3,depthWrite:false}),
       lineOk:new THREE.LineBasicMaterial({color:0x2e9a52}),lineBad:new THREE.LineBasicMaterial({color:0xd0273e}),
       dark:new THREE.MeshStandardMaterial({color:0x22272b,roughness:.6}),
+      lampOut:new THREE.MeshStandardMaterial({color:0xfbfaf4,roughness:.25,emissive:0xfff6dc,emissiveIntensity:.25}),
       joint:new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5}),jointHi:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}),
       pvc:new THREE.MeshStandardMaterial({color:0xf4f5f4,roughness:.35}),
       glass:new THREE.MeshStandardMaterial({color:0x50687a,roughness:.04,metalness:.55,transparent:true,opacity:.6,envMapIntensity:1.6}),
@@ -159,7 +160,9 @@ export class ContainerScene{
     // Wood-effect panels: wood texture on the walls, anthracite doors and window frames (as on the factory photos).
     this.mat.panel.map=this.isWood?this.wood:this.rib;this.mat.panel.color.set(this.isWood?'#ffffff':cfg.panelHex);this.mat.panel.roughness=this.isWood?.7:.45;this.mat.panel.metalness=this.isWood?0:.15;this.mat.panel.needsUpdate=true;
     this.mat.door.color.set(this.isWood?cfg.frameHex:cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
-    this.mat.pvc.color.set(this.isWood?'#2f3438':'#f4f5f4');
+    // Window frames: anthracite on wood-effect or dark panels (as on the factory photos), white otherwise.
+    const pc=new THREE.Color(cfg.panelHex),lum=.2126*pc.r+.7152*pc.g+.0722*pc.b;this.darkTrim=this.isWood||lum<.25;
+    this.mat.pvc.color.set(this.darkTrim?'#2f3438':'#f4f5f4');
     const F=this.mat.frame,corners=[];
     for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2])corners.push([x,z]);
     // Base frame (stays put when packed): bottom rails, castings, floor.
@@ -265,15 +268,18 @@ export class ContainerScene{
       if(it.type==='window'&&this.extras.shutters){add(W+.1,.17,.16,this.mat.frame,0,Hh+.03,d+.09);for(const x of [-W/2-.03,W/2+.03])add(.035,Hh,.05,this.mat.frame,x,Hh/2,d+.03,false);}
       if(it.type==='window'&&this.extras.bars){for(let i=1;i<6;i++)add(.016,Hh-.04,.016,this.mat.metal,-W/2+W*i/6,Hh/2,d+.05,false);for(const y of [.18,Hh-.18])add(W-.02,.03,.02,this.mat.metal,0,y,d+.05,false);}
     }else if(it.type==='door'){
-      const fr=.05;
+      const fr=.05,hs=it.hinge==='r'?-1:1; // hs=1: hinges on the left seen from outside, handle on the right
       for(const [w,h,x,y] of [[W+2*fr,fr,0,Hh+fr/2],[fr,Hh+fr,-W/2-fr/2,(Hh+fr)/2],[fr,Hh+fr,W/2+fr/2,(Hh+fr)/2]])add(w,h,.08,this.mat.dark,x,y,d-.01);
       pick(add(W,Hh,.05,this.mat.door,0,Hh/2,d-.02));
-      add(.03,.2,.02,this.mat.metal,W/2-.09,1.0,d+.015);add(.14,.022,.03,this.mat.metal,W/2-.13,1.06,d+.035);
-      for(const y of [.25,Hh-.25])add(.025,.11,.03,this.mat.metal,-W/2+.01,y,d+.012);
+      add(.03,.2,.02,this.mat.metal,hs*(W/2-.09),1.0,d+.015);add(.14,.022,.03,this.mat.metal,hs*(W/2-.13),1.06,d+.035);
+      for(const y of [.25,Hh-.25])add(.025,.11,.03,this.mat.metal,-hs*(W/2-.01),y,d+.012);
+      // exterior oval light above the door (IP44, 15 W)
+      add(.2,.11,.025,this.mat.dark,0,Hh+.13,d+.012,false);
+      const globe=new THREE.Mesh(new THREE.SphereGeometry(.085,20,12),this.mat.lampOut);globe.scale.set(1.15,.62,.42);globe.position.set(0,Hh+.13,d+.035);g.add(globe);
       // room side: lining around the opening and a lever handle
       const zi=d-PANEL_T-.004;
       for(const [w,h,x,y] of [[W+.1,.05,0,Hh+.025],[.05,Hh+.05,-W/2-.025,(Hh+.05)/2],[.05,Hh+.05,W/2+.025,(Hh+.05)/2]])add(w,h,.012,this.mat.dark,x,y,zi,false);
-      add(.03,.2,.02,this.mat.metal,W/2-.09,1.0,d-.055,false);add(.14,.022,.03,this.mat.metal,W/2-.13,1.06,d-.075,false);
+      add(.03,.2,.02,this.mat.metal,hs*(W/2-.09),1.0,d-.055,false);add(.14,.022,.03,this.mat.metal,hs*(W/2-.13),1.06,d-.075,false);
     }else if(it.type==='ac'){
       const bw=W,bh=Hh,bd=.3,z=.02+bd/2;
       pick(add(bw,bh,bd,this.mat.acBody,0,bh/2,z));
@@ -288,6 +294,8 @@ export class ContainerScene{
   pw(x,y){const {L,D}=this.dims;return [x/100-L/2,y/100-D/2];}
   buildInterior(cfg,L,D,H){
     const I=cfg.interior;if(!I)return;
+    for(const r of I.rooms||[]){const el=document.createElement('div');el.className='room-area';el.textContent=`${r.area.toFixed(1).replace('.',I.dec||'.')} m²`;
+      const o=new CSS2DObject(el);const [x,z]=this.pw(r.x,r.y);o.position.set(x,BASE+.05,z);this.room.add(o);}
     const y0=BASE+.02,yc=H-TOP,e=INSET+PANEL_T;
     {const w=Math.min(L*.6,2.6),logo=new THREE.Mesh(new THREE.PlaneGeometry(w,w*145/720),this.mat.floorLogo);
       logo.rotation.x=-Math.PI/2;logo.position.set(0,y0+.002,0);logo.renderOrder=1;this.room.add(logo);}
@@ -414,7 +422,8 @@ export class ContainerScene{
     try{this.renderer.domElement.setPointerCapture(e.pointerId);}catch{}
   }
   dragMove(e){
-    const g=this.drag;if(!g)return;
+    const g=this.drag;
+    if(!g){if(this.editRoom&&this.room?.visible&&this.onRoomHover&&e.pointerType!=='touch'){const h=this.floorHit(e).intersectObjects(this.roomPick,false)[0];this.onRoomHover(h?h.object.userData:null,e);}return;}
     if(!g.moved&&Math.hypot(e.clientX-g.x0,e.clientY-g.y0)<5)return;g.moved=true;
     const p=new THREE.Vector3();if(!this.floorHit(e).ray.intersectPlane(g.plane,p))return;
     const snap=v=>Math.round(v*20)/20;
