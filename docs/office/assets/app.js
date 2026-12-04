@@ -35,7 +35,9 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',otherColours:'Other colours',woodNote:'With wood-effect panels the frame is always RAL 7016 anthracite.',furnNote:'Furniture is shown for illustration only and is not included. It helps you judge the space and plan the layout.',furnChip:'Furniture is illustrative – not included',omegaNote:'Doors and windows sit between the fixed frame posts (omegas).',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
+    addSmallWin:'WC window',grpScope:'Included in the product',grpTry:'Try the layout (not included)',
+    cfText:'{what} inside blocks this {opening}.',cfDoor:'door',cfWin:'window',cfMove:'Move the furniture aside',cfSkip:'Skip past it',cfCancel:'Cancel',
+    cfNoRoom:'There is no free space inside to move it to. Move or remove it in step 4.',cfPart:'A partition wall blocks this {opening}. Move the partition in step 4, or skip past it.',otherColours:'Other colours',woodNote:'With wood-effect panels the frame is always RAL 7016 anthracite.',furnNote:'Furniture is shown for illustration only and is not included. It helps you judge the space and plan the layout.',furnChip:'Furniture is illustrative – not included',omegaNote:'Doors and windows sit between the fixed frame posts (omegas).',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
     extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tFloor:'Floor',
     insStd:'Standard (walls 50 mm PU, ceiling 40 mm PU)',insPu:'100 mm polyurethane (walls, ceiling) + floor',insRw:'100 mm rock wool (walls, ceiling) + floor',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamTitle:'Module-T team sign-in',teamText:'This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.',teamPwL:'Team password',teamGo:'Sign in',teamSkip:'Continue as visitor',teamBad:'Wrong password.',teamOk:'Team mode on',teamMode:'Team mode',teamOut:'Sign out',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
@@ -46,7 +48,7 @@ const STR={
     noWallSpace:'There is no free line across the cabin for a partition. Move some furniture first.',
     planNote:'Layouts are taken from the Module-T catalogue plans; positions are approximate.',
     intEdit:'Edit',intHint:'Drag furniture and partitions to move them. Tap an item to rotate or remove it; drag the ↔ handles on a partition to change its length.',
-    grpFurniture:'Furniture',grpSanitary:'Sanitary and kitchen',grpServices:'Partitions and services',
+    grpFurniture:'Furniture',grpSanitary:'Sanitary and kitchen',grpServices:'Partitions, air conditioning and electrics',
     addWall:'Partition wall',length:'Length',noResize:'The partition cannot be that long or short here (it would hit something, leave the cabin, or be too short for its door).',rotate:'Rotate',addDoorIn:'Add door',removeDoorIn:'Remove door',
     sockets:'Sockets',lights:'LED lights',
     wetFlat:'Flatpack: connection points are prepared at the factory; you make the plumbing and electrical connections on site.',
@@ -86,7 +88,9 @@ const STR={
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',otherColours:'Diğer renkler',woodNote:'Ahşap görünümlü panelde çerçeve her zaman RAL 7016 antrasittir.',furnNote:'Mobilyalar yalnızca temsilidir ve ürüne dahil değildir; alanı görmeniz ve yerleşimi planlamanız için gösterilir.',furnChip:'Mobilyalar temsilidir – ürüne dahil değildir',omegaNote:'Kapı ve pencereler sabit ara dikmelerin (omega) arasına yerleşir.',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
+    addSmallWin:'WC penceresi',grpScope:'Ürüne dahil olanlar',grpTry:'Yerleşimi deneyin (ürüne dahil değil)',
+    cfText:'İçerideki {what} bu {opening} önünü kapatıyor.',cfDoor:'kapının',cfWin:'pencerenin',cfMove:'Eşyayı kenara kaydır',cfSkip:'Engelin ötesine atla',cfCancel:'Vazgeç',
+    cfNoRoom:'İçeride kaydıracak boş yer yok. 4. adımda eşyayı taşı veya kaldır.',cfPart:'Bir bölme duvarı bu {opening} önünü kapatıyor. Bölmeyi 4. adımda taşıyabilir ya da engelin ötesine atlayabilirsin.',otherColours:'Diğer renkler',woodNote:'Ahşap görünümlü panelde çerçeve her zaman RAL 7016 antrasittir.',furnNote:'Mobilyalar yalnızca temsilidir ve ürüne dahil değildir; alanı görmeniz ve yerleşimi planlamanız için gösterilir.',furnChip:'Mobilyalar temsilidir – ürüne dahil değildir',omegaNote:'Kapı ve pencereler sabit ara dikmelerin (omega) arasına yerleşir.',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
     extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tFloor:'Zemin',
     insStd:'Standart (duvar 50 mm PU, tavan 40 mm PU)',insPu:'100 mm poliüretan (duvar, tavan) + zemin',insRw:'100 mm taş yünü (duvar, tavan) + zemin',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamTitle:'Module-T ekip girişi',teamText:'Bu bağlantı ekip içi araçları (teknik föy) açar. Şifre girmezsen konfigüratör normal müşteri görünümünde açılır.',teamPwL:'Ekip şifresi',teamGo:'Giriş yap',teamSkip:'Müşteri görünümüyle devam et',teamBad:'Şifre yanlış.',teamOk:'Ekip modu açık',teamMode:'Ekip modu',teamOut:'Çıkış',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
@@ -97,7 +101,7 @@ const STR={
     noWallSpace:'Bölme duvarı için boş bir hat yok. Önce bazı eşyaları taşı.',
     planNote:'Yerleşimler Module-T kataloğundaki planlardan alınmıştır; konumlar yaklaşıktır.',
     intEdit:'Düzenle',intHint:'Mobilya ve bölme duvarlarını sürükleyerek taşı. Döndürmek veya kaldırmak için öğeye dokun; bölmenin uçlarındaki ↔ tutamaçlarıyla uzunluğunu değiştir.',
-    grpFurniture:'Mobilya',grpSanitary:'Islak hacim ve mutfak',grpServices:'Bölme ve tesisat',
+    grpFurniture:'Mobilya',grpSanitary:'Islak hacim ve mutfak',grpServices:'Bölme, klima ve elektrik',
     addWall:'Bölme duvarı',length:'Uzunluk',noResize:'Bölme bu kadar uzatılamaz ya da kısaltılamaz (bir şeye çarpıyor, konteynerden taşıyor veya kapısına göre çok kısa kalıyor).',rotate:'Döndür',addDoorIn:'Kapı ekle',removeDoorIn:'Kapıyı kaldır',
     sockets:'Priz',lights:'LED aydınlatma',
     wetFlat:'Flatpack: bağlantı noktaları fabrikada açılır; sıhhi tesisat ve elektrik bağlantılarını sahada sen yaparsın.',
@@ -131,12 +135,45 @@ const span=(wall)=>{const len=wall==='front'||wall==='back'?S.size.length:S.size
 // Omegas: fixed intermediate frame posts on the long walls; openings must sit between them.
 const OMEGA_W=.15,OMEGA_GAP=.03;
 const omegaHit=(wall,u,w)=>(wall==='front'||wall==='back')&&(S.size.omegas||[]).some(p=>Math.abs(p-u)<w/2+OMEGA_W/2+OMEGA_GAP-1e-6);
-function fits(wall,type,u,ignoreId){
+function fits(wall,type,u,ignoreId,interior=true){
   const w=ITEMS[type].width,[a,b]=span(wall);
   if(u-w/2<a-1e-6||u+w/2>b+1e-6)return false;
   if(omegaHit(wall,u,w))return false;
   if(!S.items.every(it=>it.id===ignoreId||it.wall!==wall||Math.abs(it.u-u)>=(w+ITEMS[it.type].width)/2+GAP-1e-6))return false;
-  return !openingBlocked(wall,type,u);
+  return !interior||!openingBlocked(wall,type,u);
+}
+// What inside blocks an opening at u: furniture items (only for doors) and partitions.
+function blockersAt(wall,type,u){
+  const z=openingZones([{wall,type,u}],ITEMS,LC(),DC())[0];if(!z)return {furn:[],parts:[]};
+  return {furn:type==='door'?S.furn.filter(i=>layer(i.t)==='floor'&&hits(z.rect,itemRect(i))):[],parts:S.parts.filter(p=>hits(z.rect,wallRect(p)))};
+}
+// ---------- Opening vs. interior conflicts (step 5) ----------
+let conflict=null;
+function hideConflict(){const was=!!conflict;conflict=null;$('open-conflict').hidden=true;if(was&&S.step===OPEN)scene?.look(AZ[S.wall],8,{wall:S.wall});}
+function showConflict(c){
+  const t=T(),b=blockersAt(c.wall,c.type,c.u),op=c.type==='door'?t.cfDoor:t.cfWin;conflict={...c,blk:b};
+  const names=[...new Set(b.furn.map(i=>t.f[i.t].toLowerCase()))].join(', ');
+  $('conflict-text').textContent=b.parts.length?t.cfPart.replace('{opening}',op):t.cfText.replace('{what}',names).replace('{opening}',op);
+  $('conflict-move').hidden=!!b.parts.length||!b.furn.length;$('conflict-skip').hidden=c.skipU===undefined;
+  $('open-conflict').hidden=false;rebuild();scene?.look(AZ[c.wall],55);
+}
+// Place the opening where asked and move the furniture in its way to the nearest free spots.
+function resolveMove(){
+  const c=conflict;if(!c)return;const t=T(),backup=JSON.stringify({i:S.items,f:S.furn});
+  let it=S.items.find(i=>i.id===c.id);
+  if(it)it.u=c.u;else{it={id:nextId++,wall:c.wall,type:c.type,u:c.u};S.items.push(it);}
+  for(const b of c.blk.furn){
+    S.furn=S.furn.filter(i=>i.id!==b.id);
+    const spot=freeItemSpot({...b},b.x,b.y);
+    if(!spot){const o=JSON.parse(backup);S.items=o.i;S.furn=o.f;$('conflict-text').textContent=t.cfNoRoom;$('conflict-move').hidden=true;rebuild();return;}
+    S.furn.push(spot);
+  }
+  S.openEdited=true;markEdited();hideConflict();rebuild();
+}
+function resolveSkip(){
+  const c=conflict;if(!c||c.skipU===undefined)return;
+  const it=S.items.find(i=>i.id===c.id);if(it)it.u=c.skipU;else S.items.push({id:nextId++,wall:c.wall,type:c.type,u:c.skipU});
+  S.openEdited=true;markEdited();hideConflict();rebuild();
 }
 // A door needs a free passage inside; a window must not have a partition running into it.
 function openingBlocked(wall,type,u){
@@ -375,7 +412,7 @@ function renderHistory(){const st=startState();$('undo').disabled=!HIST.length;$
 function rebuild(){
   record();
   if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],items:S.items,selectedWall:S.step===OPEN?S.wall:null,
-    showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null},cutaway:S.step===INT,editRoom:S.step===INT});
+    showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null,warn:conflict&&S.step===OPEN?[...conflict.blk.furn,...conflict.blk.parts].map(o=>o.id):[]},cutaway:S.step===INT||!!(conflict&&S.step===OPEN),editRoom:S.step===INT});
   $('readout').textContent=T().readout(sz(),S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
   $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('furn-chip').hidden=!(S.step===INT&&S.furn.some(i=>!FURN[i.t].elec&&!WET.has(i.t)));$('stage').dataset.mode=S.step===INT?'interior':'';
   renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderExtras();renderSummary();renderHistory();
@@ -483,16 +520,29 @@ const summaryText=()=>{
 
 // ---------- Actions ----------
 function move(it,dir){
-  const [a,b]=span(it.wall);let u=it.u;
-  for(let k=0;k<60;k++){u=+(u+dir*.05).toFixed(3);if(u<a||u>b)return;if(Math.abs(u-it.u)>=STEP-1e-6&&fits(it.wall,it.type,u,it.id)){it.u=u;S.openEdited=true;markEdited();rebuild();return;}}
+  const [a,b]=span(it.wall);let u=it.u,first;hideConflict();
+  for(let k=0;k<60;k++){u=+(u+dir*.05).toFixed(3);if(u<a||u>b)break;
+    if(Math.abs(u-it.u)<STEP-1e-6)continue;
+    if(fits(it.wall,it.type,u,it.id)){
+      if(first!==undefined){showConflict({id:it.id,wall:it.wall,type:it.type,u:first,skipU:u});return;}
+      it.u=u;S.openEdited=true;markEdited();rebuild();return;}
+    // free apart from what is inside: remember it and offer to clear it
+    if(first===undefined&&fits(it.wall,it.type,u,it.id,false))first=u;
+  }
+  if(first!==undefined)showConflict({id:it.id,wall:it.wall,type:it.type,u:first});
 }
 function addItem(type){
-  const u=freeSpot(S.wall,type),t=T();
-  if(u===undefined){$('add-status').textContent=t.noRoom.replace('{wall}',t.walls[S.wall].toLowerCase());showReason(S.furn.length||S.parts.length?'inside':null);return;}
+  const u=freeSpot(S.wall,type),t=T();hideConflict();
+  if(u===undefined){
+    // room on the wall, but something inside is in the way: offer to move it
+    const w=ITEMS[type].width,[a,b]=span(S.wall),mid=(a+b)/2,c=[];for(let v=a+w/2;v<=b-w/2+1e-6;v+=.05)c.push(+v.toFixed(3));
+    c.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid));const v=c.find(x=>fits(S.wall,type,x,undefined,false));
+    if(v!==undefined){showConflict({wall:S.wall,type,u:v});return;}
+    $('add-status').textContent=t.noRoom.replace('{wall}',t.walls[S.wall].toLowerCase());return;}
   $('add-status').textContent='';S.items.push({id:nextId++,wall:S.wall,type,u});S.openEdited=true;markEdited();rebuild();
 }
 function selectWall(w,{look=true}={}){
-  S.wall=w;$('add-status').textContent='';if(S.step!==OPEN)setStep(OPEN,{look:false});else rebuild();
+  hideConflict();S.wall=w;$('add-status').textContent='';if(S.step!==OPEN)setStep(OPEN,{look:false});else rebuild();
   if(look)scene?.look(AZ[w],8,{wall:w});
 }
 function renderDelivery(){
@@ -508,7 +558,7 @@ function renderDelivery(){
 function setPacked(on){S.packed=on&&S.delivery==='flatpack';scene?.setPacked(S.packed);renderDelivery();}
 function setStep(i,{look=true}={}){
   if(i>0&&!S.delivery){say(T().chooseFirst);i=0;}
-  S.step=Math.max(0,Math.min(SUM,i));if(S.step!==INT)S.sel=null;
+  S.step=Math.max(0,Math.min(SUM,i));if(S.step!==OPEN)hideConflict?.();if(S.step!==INT)S.sel=null;
   if(S.step!==0&&S.packed)setPacked(false);
   document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=+p.dataset.panel!==S.step;});
   document.querySelectorAll('[data-step]').forEach(b=>{const on=+b.dataset.step===S.step;b.classList.toggle('active',on);b.classList.toggle('done',+b.dataset.step<S.step);});
@@ -632,6 +682,7 @@ $('t-3d').addEventListener('click',()=>scene?.look(35,18));
 $('reset').addEventListener('click',()=>{S.delivery=null;setPacked(false);S.size=SIZES[1];S.frame='white';S.panel='white';S.wall='front';resetItems();resetInterior();S.opts={...OPTS0};$('plan-status').textContent='';setStep(0);});
 document.querySelectorAll('[data-furn]').forEach(b=>b.addEventListener('click',()=>addFurn(b.dataset.furn)));
 $('extras').addEventListener('input',e=>{const n=e.target.name;if(n==='h')S.opts.h=+e.target.value;else if(n in S.opts)S.opts[n]=e.target.checked;rebuild();});
+$('conflict-move').addEventListener('click',resolveMove);$('conflict-skip').addEventListener('click',resolveSkip);$('conflict-cancel').addEventListener('click',()=>{hideConflict();rebuild();});
 $('add-wall').addEventListener('click',addWall);$('undo').addEventListener('click',undo);$('undo-all').addEventListener('click',undoAll);$('len-m').addEventListener('click',()=>stepWall(-10));$('len-p').addEventListener('click',()=>stepWall(10));$('plan-openings').addEventListener('click',usePlanOpenings);$('sel-rot').addEventListener('click',rotateSel);$('sel-del').addEventListener('click',deleteSel);$('sel-door').addEventListener('click',toggleInnerDoor);
 // +/- add a socket or light at the nearest free place, or remove the last one added.
 for(const [id,t,d] of [['sockets-m','socket',-1],['sockets-p','socket',1],['lights-m','light',-1],['lights-p','light',1]])
@@ -657,7 +708,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=17');
+  const {ContainerScene}=await import('./scene.js?v=18');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

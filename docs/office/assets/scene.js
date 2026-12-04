@@ -299,7 +299,7 @@ export class ContainerScene{
         for(const [s0,s1,h0,h1] of [[c-hw-.03,c-hw,y0,y0+dh],[c+hw,c+hw+.03,y0,y0+dh],[c-hw-.03,c+hw+.03,y0+dh,y0+dh+.03]]){
           const [fx,fz]=[ax+dir.x*(s0+s1)/2,az+dir.z*(s0+s1)/2];this.box(s1-s0,h1-h0,T+.012,this.mat.dark,[fx,(h0+h1)/2,fz],rot,g,false);}
       }else seg(0,len,y0,yc);
-      {const [mx,mz]=[(ax+bx)/2,(az+bz)/2];this.addMark(g,new THREE.BoxGeometry(len+.06,yc-y0+.02,T+.06),[mx,(y0+yc)/2,mz],rot,I.sel===w.id);}
+      {const [mx,mz]=[(ax+bx)/2,(az+bz)/2];this.addMark(g,new THREE.BoxGeometry(len+.06,yc-y0+.02,T+.06),[mx,(y0+yc)/2,mz],rot,I.sel===w.id);if((I.warn||[]).includes(w.id))this.setMark(g,'bad');}
       // Resize handles (double arrows) on both ends of the selected partition.
       if(I.sel===w.id)for(const [end,hx,hz] of [['a',ax,az],['b',bx,bz]]){
         const h=new THREE.Group();h.position.set(hx,yc+.07,hz);h.userData={kind:'end',id:w.id,end,dir,A:new THREE.Vector3(ax,0,az),B:new THREE.Vector3(bx,0,bz),y0,yc,rot};this.room.add(h);
@@ -316,7 +316,7 @@ export class ContainerScene{
       const g=new THREE.Group();g.position.set(x,y0,z);g.rotation.y=THREE.MathUtils.degToRad(it.r||0);g.userData={kind:'item',id:it.id};this.room.add(g);
       this.layer=g;this.furniture(it.t,w,d);this.layer=this.group;
       g.traverse(o=>{if(o.isMesh){o.userData={kind:'item',id:it.id};this.roomPick.push(o);if(spec.ceil||spec.elec)o.castShadow=false;}});
-      this.addMark(g,new THREE.BoxGeometry(w+.06,.03,d+.06),[0,.015,0],0,I.sel===it.id);
+      this.addMark(g,new THREE.BoxGeometry(w+.06,.03,d+.06),[0,.015,0],0,I.sel===it.id);if((I.warn||[]).includes(it.id))this.setMark(g,'bad');
     }
   }
   // Placement marker under an item or along a partition: green = fits, red = blocked (shown while selected or dragged).

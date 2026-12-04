@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=19">
+<link rel="stylesheet" href="./assets/style.css?v=21">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=22"></script>
+<script type="module" src="./assets/app.js?v=23"></script>
 </head>
 <body>
 <main class="app">
@@ -127,6 +127,10 @@
           <button class="add" data-add="wcwindow"><b>+</b> <span data-i18n="addSmallWin">WC window</span></button>
         </div>
         <p class="status warn" id="add-status" role="status" aria-live="polite"></p>
+        <div class="conflict" id="open-conflict" hidden role="alert">
+          <p id="conflict-text"></p>
+          <div class="conflict-btns"><button class="btn btn-dark" id="conflict-move" data-i18n="cfMove">Move the furniture aside</button><button class="btn" id="conflict-skip" data-i18n="cfSkip">Skip past it</button><button class="link" id="conflict-cancel" data-i18n="cfCancel">Cancel</button></div>
+        </div>
         <ul class="item-list" id="item-list"></ul>
       </section>
 
@@ -145,6 +149,25 @@
           <button class="btn del" id="sel-del"><span aria-hidden="true">×</span> <span data-i18n="remove">Remove</span></button>
         </div>
         <small data-i18n="intHint"></small>
+        <div class="grp scope"><h3 data-i18n="grpScope">Included in the product</h3>
+        <div class="field"><span data-i18n="grpSanitary">Sanitary and kitchen</span>
+          <div class="add-row furn-row">
+            <button class="add" data-furn="wc"><b>+</b> <span>WC</span></button>
+            <button class="add" data-furn="basin"><b>+</b> <span>Washbasin</span></button>
+            <button class="add" data-furn="shower"><b>+</b> <span>Shower tray</span></button>
+            <button class="add" data-furn="kitchen"><b>+</b> <span>Kitchenette</span></button>
+          </div></div>
+        <div class="field"><span data-i18n="grpServices">Partitions, air conditioning and electrics</span>
+          <div class="add-row furn-row">
+            <button class="add" id="add-wall"><b>+</b> <span data-i18n="addWall">Partition wall</span></button>
+            <button class="add" data-furn="acin"><b>+</b> <span>AC indoor unit</span></button>
+          </div>
+          <div class="steppers">
+            <div class="stepper"><span data-i18n="sockets">Sockets</span><button class="icon" id="sockets-m" aria-label="−">−</button><output id="n-sockets">2</output><button class="icon" id="sockets-p" aria-label="+">+</button></div>
+            <div class="stepper"><span data-i18n="lights">LED lights</span><button class="icon" id="lights-m" aria-label="−">−</button><output id="n-lights">2</output><button class="icon" id="lights-p" aria-label="+">+</button></div>
+          </div></div>
+        </div>
+        <div class="grp try"><h3 data-i18n="grpTry">Try the layout (not included)</h3>
         <div class="field"><span data-i18n="grpFurniture">Furniture</span>
           <div class="add-row furn-row">
             <button class="add" data-furn="desk"><b>+</b> <span>Desk</span></button>
@@ -155,22 +178,7 @@
             <button class="add" data-furn="ctable"><b>+</b> <span>Coffee table</span></button>
             <button class="add" data-furn="mtable"><b>+</b> <span>Meeting table</span></button>
           </div></div>
-        <div class="field"><span data-i18n="grpSanitary">Sanitary and kitchen</span>
-          <div class="add-row furn-row">
-            <button class="add" data-furn="wc"><b>+</b> <span>WC</span></button>
-            <button class="add" data-furn="basin"><b>+</b> <span>Washbasin</span></button>
-            <button class="add" data-furn="shower"><b>+</b> <span>Shower tray</span></button>
-            <button class="add" data-furn="kitchen"><b>+</b> <span>Kitchenette</span></button>
-          </div></div>
-        <div class="field"><span data-i18n="grpServices">Partitions and services</span>
-          <div class="add-row furn-row">
-            <button class="add" id="add-wall"><b>+</b> <span data-i18n="addWall">Partition wall</span></button>
-            <button class="add" data-furn="acin"><b>+</b> <span>AC indoor unit</span></button>
-          </div>
-          <div class="steppers">
-            <div class="stepper"><span data-i18n="sockets">Sockets</span><button class="icon" id="sockets-m" aria-label="−">−</button><output id="n-sockets">2</output><button class="icon" id="sockets-p" aria-label="+">+</button></div>
-            <div class="stepper"><span data-i18n="lights">LED lights</span><button class="icon" id="lights-m" aria-label="−">−</button><output id="n-lights">2</output><button class="icon" id="lights-p" aria-label="+">+</button></div>
-          </div></div>
+        </div>
         <p class="note" id="wet-note" hidden></p>
         <small data-i18n="planNote">Layouts are taken from the Module-T catalogue plans; positions are approximate.</small>
       </section>

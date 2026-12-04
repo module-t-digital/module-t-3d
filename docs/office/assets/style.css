@@ -394,3 +394,15 @@ select.mini{width:auto;padding:6px 30px 6px 10px;font-size:13px}
 .cta-main.is-final{padding:20px 20px;font-size:17px;box-shadow:0 8px 24px #ba1f3540;animation:ctaPulse 2.4s ease-in-out 3}
 @keyframes ctaPulse{0%,100%{box-shadow:0 8px 24px #ba1f3540}50%{box-shadow:0 8px 34px #ba1f3580,0 0 0 6px #ba1f3518}}
 @media (prefers-reduced-motion:reduce){.cta-main.is-final{animation:none}}
+/* Interior add groups */
+.grp{display:flex;flex-direction:column;gap:10px;border-radius:10px;padding:10px 12px 12px}
+.grp h3{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.grp.scope{background:#f2f7fb;border:1px solid #d9e7f1}.grp.scope h3{color:#2c6a91}
+.grp.try{background:#fffaf0;border:1px dashed #ecd9a6}.grp.try h3{color:#8a6614}
+/* Opening vs. interior conflict */
+.conflict{border:1px solid #efc9d0;background:#fbeef0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.conflict[hidden]{display:none}
+.conflict p{margin:0;font-size:13px;line-height:1.45;color:#7d1a2a;font-weight:600}
+.conflict-btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.conflict-btns .btn{padding:8px 12px;font-size:12.5px}
+.grp .steppers{grid-template-columns:1fr 1fr}.grp .stepper{min-width:0;padding-left:8px}.grp .stepper span{font-size:11.5px;line-height:1.2}

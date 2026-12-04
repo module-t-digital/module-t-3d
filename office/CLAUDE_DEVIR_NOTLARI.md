@@ -27,6 +27,9 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 ## Patron geri bildirimi (4 Aralık 2026)
 - Omegalar: uzun duvarlarda (ön/arka) sabit ara dikmeler. 6 m: 1,35 / 4,65 m; 10 m: 2,15 / 5,0 / 7,85 m (fabrika fotoğraflarından ölçüldü, yaklaşık; 3 m'de yok — teyit edilmedi). config.js SIZES.omegas. Kapı/pencere omegaya denk gelemez (fits → omegaHit); 6 m varsayılan açıklıklar buna göre değişti (pencere 0,74 / kapı 3,0 / pencere 5,26). 3D, föy planı ve görünüşlerde çiziliyor.
 - Renkler: çerçeve RAL 9002 / 7016 / "Diğer renkler" (RAL_OTHER açılır listesi); panel aynısı + ahşap görünümlü. Ahşap seçilince çerçeve zorunlu RAL 7016, diğer çerçeve renkleri kilitli; kapı ve pencere çerçeveleri antrasit (fabrika fotoğrafı). Eski 'grey' (7035) artık 'ral7035'.
+- İç mekân ekleme düğmeleri iki grupta: "Ürüne dahil olanlar" (ıslak hacim, bölme, klima, priz/LED) ve "Yerleşimi deneyin (ürüne dahil değil)" (mobilya).
+- Adım düğmeleri: İleri büyük ve koyu, sonraki adımın adını yazar; "Teklif iste" ara adımlarda çerçeveli/sade, Özet adımında büyük kırmızı.
+- Açıklık–iç mekân çakışması (5. adım): kapı/pencere ‹ › ile kaydırılırken ya da eklenirken iç mekândaki eşya/bölme engel olursa durur, çatı gizlenir, engel kırmızı yanar ve kutu çıkar: "Eşyayı kenara kaydır" (eşyaları en yakın boş yere taşır, kapıyı istenen yere koyar; bölmede yok), "Engelin ötesine atla", "Vazgeç".
 - Mobilyalar temsilidir ibaresi: iç mekân panelinde not, 3D'de sarı etiket, özette "(temsili, dahil değil)", föyde lejant ve şartname satırı. Islak hacim özet satırı ayrı.
 
 ## Teknik föy (iç ekip, 2 Aralık 2026)
