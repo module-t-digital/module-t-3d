@@ -11,6 +11,16 @@ import {FURN} from './plans.js?v=4';
 
 const POST=0.16,BASE=0.22,TOP=0.22,INSET=0.035,PANEL_T=0.06,RIB=0.25;
 
+// Wood-effect panel texture: vertical boards with grain (multiplied by white).
+function woodTexture(){
+  const c=document.createElement('canvas');c.width=256;c.height=512;const x=c.getContext('2d');
+  x.fillStyle='#b5622c';x.fillRect(0,0,256,512);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<220;i++){const px=rnd()*256,w=.6+rnd()*2.2;x.strokeStyle=`rgba(${rnd()<.5?'90,40,15':'215,140,80'},${.12+rnd()*.25})`;x.lineWidth=w;
+    x.beginPath();x.moveTo(px,0);for(let y=0;y<=512;y+=32)x.lineTo(px+Math.sin(y/70+i)*3*rnd(),y);x.stroke();}
+  for(let i=0;i<5;i++){const cx=rnd()*256,cy=rnd()*512;x.strokeStyle='rgba(80,35,12,.35)';for(let r=2;r<14;r+=3){x.beginPath();x.ellipse(cx,cy,r*.6,r*1.8,0,0,7);x.stroke();}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
 // Vertical rib texture for the sandwich panels (light grey, multiplied by the chosen colour).
 function ribTexture(){
   const c=document.createElement('canvas');c.width=64;c.height=8;const x=c.getContext('2d');
@@ -45,7 +55,7 @@ export class ContainerScene{
     this.camera=new THREE.PerspectiveCamera(32,1,.1,200);
     const c=this.controls=new OrbitControls(this.camera,r.domElement);
     c.enableDamping=true;c.enablePan=false;c.minPolarAngle=.15;c.maxPolarAngle=Math.PI/2-.04;c.minDistance=3;c.maxDistance=30;
-    this.rib=ribTexture();
+    this.rib=ribTexture();this.wood=woodTexture();
     this.mat={
       panel:new THREE.MeshStandardMaterial({map:this.rib,roughness:.45,metalness:.15}),
       frame:new THREE.MeshStandardMaterial({roughness:.38,metalness:.25}),
@@ -144,7 +154,11 @@ export class ContainerScene{
   build(cfg){
     this.clear();
     const L=cfg.size.length,D=cfg.size.depth,H=cfg.size.height;this.dims={L,D,H};
-    this.extras=cfg.extras||{};this.mat.panel.color.set(cfg.panelHex);this.mat.door.color.set(cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
+    this.extras=cfg.extras||{};this.isWood=!!cfg.wood;
+    // Wood-effect panels: wood texture on the walls, anthracite doors and window frames (as on the factory photos).
+    this.mat.panel.map=this.isWood?this.wood:this.rib;this.mat.panel.color.set(this.isWood?'#ffffff':cfg.panelHex);this.mat.panel.roughness=this.isWood?.7:.45;this.mat.panel.metalness=this.isWood?0:.15;this.mat.panel.needsUpdate=true;
+    this.mat.door.color.set(this.isWood?cfg.frameHex:cfg.panelHex).multiplyScalar(.96);this.mat.frame.color.set(cfg.frameHex);
+    this.mat.pvc.color.set(this.isWood?'#2f3438':'#f4f5f4');
     const F=this.mat.frame,corners=[];
     for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2])corners.push([x,z]);
     // Base frame (stays put when packed): bottom rails, castings, forklift pockets, floor.
@@ -167,6 +181,15 @@ export class ContainerScene{
     for(const [x,z] of corners)this.box(POST,H-BASE-TOP,POST,F,[x,H/2+(BASE-TOP)/2,z]);
     // Walls with openings.
     for(const wall of ['front','back','left','right'])this.buildWall(wall,cfg.items.filter(i=>i.wall===wall),L,D,H);
+    // Omegas: fixed intermediate frame posts on the long walls, bolted top and bottom, with lifting eyes on the roof rail.
+    for(const wall of ['front','back'])for(const u of cfg.omegas||[]){
+      const f=wallFrame(wall,L,D),a=new THREE.Vector3(...f.a),n=new THREE.Vector3(...f.n),p=new THREE.Vector3(...f.o).addScaledVector(a,u),rot=Math.atan2(-a.z,a.x);
+      const at=(y,out)=>p.clone().addScaledVector(n,out).setY(y);
+      this.box(.15,H-BASE-TOP,.05,F,at(H/2+(BASE-TOP)/2,-.005).toArray(),rot,this.mid);
+      for(const y of [BASE+.06,H-TOP-.06])for(const s of [-1,1]){const b=this.box(.022,.022,.012,this.mat.dark,at(y,.024).addScaledVector(a,s*.045).toArray(),rot,this.mid,false);}
+      for(const y of [BASE/2,H-TOP/2])for(const s of [-1,1])this.box(.024,.024,.012,this.mat.dark,at(y,POST/2-POST/2+.006).addScaledVector(a,s*.06).toArray(),rot,y<1?this.base:this.top,false);
+      if(wall==='front'){const eye=new THREE.Mesh(new THREE.TorusGeometry(.04,.012,8,16),this.mat.metal);eye.position.copy(at(H+.04,-POST/2));eye.rotation.y=rot;this.top.add(eye);}
+    }
     // Selected-wall highlight.
     if(cfg.selectedWall){
       const f=wallFrame(cfg.selectedWall,L,D),a=new THREE.Vector3(...f.a),n=new THREE.Vector3(...f.n);

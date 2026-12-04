@@ -111,6 +111,7 @@ export function planSvg(S,SIZES,ITEMS){
   // walls: outer band
   o.push(`<path d="M0 0H${L}V${D}H0Z M${T} ${T}V${D-T}H${L-T}V${T}Z" class="wall"/>`);
   for(const [x,y] of [[0,0],[L-P,0],[0,D-P],[L-P,D-P]])o.push(`<rect x="${x}" y="${y}" width="${P}" height="${P}" class="post"/>`);
+  for(const u of S.size.omegas||[])for(const x of [u*100,L-u*100])for(const y of [0,D-T])o.push(`<rect x="${x-7.5}" y="${y}" width="15" height="${T}" class="post"/>`);
   // furniture under walls and labels (ceiling lights are drawn last, over the furniture)
   for(const it of [...S.furn].sort((a,b)=>(FURN[a.t]?.ceil?1:0)-(FURN[b.t]?.ceil?1:0))){
     const sp=FURN[it.t];if(!sp)continue;const w=it.w||sp.w,d=it.d||sp.d;
@@ -180,6 +181,7 @@ export function elevationSvg(S,ITEMS,wall){
   for(let x=P+25;x<L-P;x+=25)o.push(`<line x1="${x}" y1="${B}" x2="${x}" y2="${H-B}" class="rib"/>`);
   o.push(`<rect x="0" y="0" width="${L}" height="${B}" class="frame"/><rect x="0" y="${H-B}" width="${L}" height="${B}" class="frame"/>`);
   for(const x of [0,L-P])o.push(`<rect x="${x}" y="0" width="${P}" height="${H}" class="frame"/>`);
+  if(wall==='front'||wall==='back')for(const u of S.size.omegas||[])o.push(`<rect x="${u*100-7.5}" y="${B}" width="15" height="${H-2*B}" class="frame"/>`);
   for(const it of S.items.filter(i=>i.wall===wall)){
     const sp=ITEMS[it.type],w=sp.width*100,h=sp.height*100,x=it.u*100-w/2,y=H-sp.bottom*100-h;
     if(it.type==='door'){
@@ -199,19 +201,19 @@ export function elevationSvg(S,ITEMS,wall){
 // ---------- Project specification (page "specification") ----------
 export function projectSpec(S,COLOURS){
   const cnt=k=>S.items.filter(i=>i.type===k).length,fc=t=>S.furn.filter(i=>i.t===t).length;
-  const frame=COLOURS.find(c=>c.id===S.frame),panel=COLOURS.find(c=>c.id===S.panel);
+  const frame=COLOURS.find(c=>c.id===S.frame)||COLOURS[0],panel=COLOURS.find(c=>c.id===S.panel)||COLOURS[0],wood=panel.id==='wood',fin=wood?'wood-effect finish':panel.ral;
   const L=S.size.length,D=S.size.depth,wet=S.furn.some(i=>WET.has(i.t)),doorsIn=S.parts.filter(w=>w.door).length;
   // Insulation: standard = walls 50 mm PU, ceiling 40 mm PU, roof 50 mm PU, no floor insulation.
   // 100 mm package (any element at 100 mm means all): walls and ceiling 100 mm PU or rock wool, floor 100 mm rock wool.
   const o=S.opts||{},big=o.ins==='pu100'||o.ins==='rw100',ins=o.ins==='rw100'?'rock wool':'polyurethane',th=big?100:50,hIn=o.h||240;
   const b=[];
-  b.push(['Walls (external and internal)',`${ins}-insulated sandwich panels, ${th} mm${big?' (option)':''}; painted galvanised steel faces 0.50 mm; colour ${panel.ral}.`]);
+  b.push(['Walls (external and internal)',`${ins}-insulated sandwich panels, ${th} mm${big?' (option)':''}; galvanised steel faces 0.50 mm; ${wood?'wood-effect finish (external)':`painted ${panel.ral}`}.`]);
   b.push(['Heights',`net internal height ${(hIn*10).toLocaleString('en-GB')} mm${hIn!==240?' (option)':''}; external height ${Math.round(S.size.height*1000).toLocaleString('en-GB')} mm.`]);
-  b.push(['Frame and corner posts',`galvanised steel, painted ${frame.ral}.`]);
+  b.push(['Frame and corner posts',`galvanised steel, painted ${frame.ral}${(S.size.omegas||[]).length?`; ${S.size.omegas.length} intermediate frame posts (omegas) on each long side`:''}.`]);
   b.push(['Ceiling',`${big?`${ins}-insulated sandwich panel, 100 mm (option)`:'polyurethane-insulated sandwich panel, 40 mm'}, painted galvanised steel 0.50 mm, RAL 9002; roof 50 mm polyurethane.`]);
-  if(cnt('window'))b.push(['Windows',`${cnt('window')} × PVC tilt-and-turn, double glazing 4+12+4 mm, 970 × 1,200 mm${o.shutters?'; with roller shutters (option)':''}${o.bars?'; with security bars (option)':''}.`]);
+  if(cnt('window'))b.push(['Windows',`${cnt('window')} × ${wood?'anthracite ':''}PVC tilt-and-turn, double glazing 4+12+4 mm, 970 × 1,200 mm${o.shutters?'; with roller shutters (option)':''}${o.bars?'; with security bars (option)':''}.`]);
   if(cnt('wcwindow'))b.push(['Sanitary windows',`${cnt('wcwindow')} × PVC bottom-hung, obscured double glazing, 600 × 400 mm.`]);
-  if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${panel.ral}, polyurethane insulation, 845 × 1,960 mm${o.pmr?', accessible (PMR) version (option)':''}; stainless steel handle and lock, 3 keys per door.`]);
+  if(cnt('door'))b.push(['Entrance door'+(cnt('door')>1?'s':''),`${cnt('door')} × painted galvanised steel, ${wood?frame.ral:panel.ral}, polyurethane insulation, 845 × 1,960 mm${o.pmr?', accessible (PMR) version (option)':''}; stainless steel handle and lock, 3 keys per door.`]);
   if(S.parts.length)b.push(['Interior partitions',`${plural(S.parts.length,'partition wall','partition walls')}, 50 mm sandwich panel${doorsIn?`, with ${plural(doorsIn,'interior door','interior doors')} 840 × 1,960 mm`:''}.`]);
   b.push(['Floor',`cement fibreboard 16 mm + PVC floor covering 2.50 mm; ${big?'100 mm rock wool floor insulation (option); ':''}${o.floor==='rf'?'reinforced floor (option)':'load capacity 200 kg/m²'}${wet?'; floor drain in sanitary areas':''}.`]);
   const el=[`1 × CE distribution board per module`,`${plural(fc('socket'),'double socket','double sockets')} (positions on the plan)`,`${fc('light')} × LED light fitting 2 × 36 W (positions on the plan)`,
@@ -232,11 +234,11 @@ export function projectSpec(S,COLOURS){
   const ff=['desk','chair','visitor','cabinet','sofa','ctable','mtable'].filter(t=>fc(t));
   if(ff.length){const nm={desk:['desk','desks'],chair:['office chair','office chairs'],visitor:['visitor chair','visitor chairs'],cabinet:['side cabinet','side cabinets'],
     sofa:['sofa','sofas'],ctable:['coffee table','coffee tables'],mtable:['meeting table','meeting tables']};
-    b.push(['Furniture',ff.map(t=>plural(fc(t),...nm[t])).join(', ')+'.']);}
+    b.push(['Furniture (indicative layout only – not included)',ff.map(t=>plural(fc(t),...nm[t])).join(', ')+'.']);}
   b.push(['Delivery',S.delivery==='flatpack'?'flatpack (self-assembly on site; up to 10 units per lorry). Connection points are prepared at the factory; plumbing and electrical connections on site by the customer.'
     :'monoblock, delivered fully assembled with electrics'+(wet?' and plumbing':'')+' installed at the factory.']);
   b.push(['Transport','to the customer’s address.']);
-  const title=`NEW prefabricated modular ${S.plan?'office':'cabin'}, ${n2(L)} × ${n2(D)} m (${n2(L*D)} m²), sandwich panels with ${ins} insulation (${th} mm walls). Colour ${panel.ral} (façade, interior and frames).`;
+  const title=`NEW prefabricated modular ${S.plan?'office':'cabin'}, ${n2(L)} × ${n2(D)} m (${n2(L*D)} m²), sandwich panels with ${ins} insulation (${th} mm walls). ${wood?`Wood-effect façade, frame ${frame.ral}.`:`Colour ${panel.ral} (façade, interior and frames)${frame.id!==panel.id?`, frame ${frame.ral}`:''}.`}`;
   return {title,items:b};
 }
 
@@ -252,7 +254,7 @@ export function sheetHtml(d){
   // 1. Plan + front view
   page(`<div class="sh-title"><h1>${esc(model)}${S.edited?' <small>(modified)</small>':''}</h1><p>${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(S.size.height*100)} cm · ${area} m² · ${S.delivery==='flatpack'?'Flatpack':'Monoblock'}</p></div>
     ${meta?`<dl class="sh-meta">${meta}</dl>`:''}
-    <figure class="sh-fig"><figcaption>PLAN</figcaption>${planSvg(S,d.SIZES,d.ITEMS)}<p class="sh-legend"><span class="lg lt"></span> LED light fitting 2 × 36 W <span class="lg so"></span> double socket <span class="lg dr"></span> door swing</p></figure>
+    <figure class="sh-fig"><figcaption>PLAN</figcaption>${planSvg(S,d.SIZES,d.ITEMS)}<p class="sh-legend"><span class="lg lt"></span> LED light fitting 2 × 36 W <span class="lg so"></span> double socket <span class="lg dr"></span> door swing · Furniture is indicative and not included.</p></figure>
     <figure class="sh-fig"><figcaption>FRONT VIEW</figcaption>${elevationSvg(S,d.ITEMS,'front')}</figure>`);
   // 2. Other elevations
   page(`<div class="sh-elev">${['back','left','right'].map(w=>`<figure class="sh-fig"><figcaption>${{back:'REAR VIEW',left:'LEFT VIEW',right:'RIGHT VIEW'}[w]}</figcaption>${elevationSvg(S,d.ITEMS,w)}</figure>`).join('')}</div>

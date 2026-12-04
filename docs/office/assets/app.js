@@ -1,8 +1,9 @@
 // © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
 // No copying, modification or redistribution without written permission from Module-T.
-import {SIZES,ITEMS,COLOURS,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=4';
+import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=5';
+const COLOURS=[...MAIN_COLOURS,...RAL_OTHER];
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
-import {sheetHtml,COMPANIES} from './sheet.js?v=6';
+import {sheetHtml,COMPANIES} from './sheet.js?v=7';
 
 const STR={
   en:{
@@ -30,11 +31,11 @@ const STR={
     emptyWall:'Nothing on this wall yet.',at:'at',area:'floor area',
     names:{door:'Door',window:'Window',wcwindow:'Small window',ac:'Air conditioning unit'},
     walls:{front:'Front',right:'Right',back:'Back',left:'Left'},
-    rows:{extras:'Extras',delivery:'Delivery',model:'Model',size:'Size',area:'Floor area',frame:'Frame',panel:'Panels and door',openings:'Openings',none:'None',layout:'Layout',furniture:'Interior',walls:'Partitions',electric:'Electrics',custom:'Custom'},
+    rows:{sanitary:'Sanitary and kitchen',furnTag:'illustrative, not included',extras:'Extras',delivery:'Delivery',model:'Model',size:'Size',area:'Floor area',frame:'Frame',panel:'Panels and door',openings:'Openings',none:'None',layout:'Layout',furniture:'Interior',walls:'Partitions',electric:'Electrics',custom:'Custom'},
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblock'):''}`,
     count:(n,k)=>`${n} ${k==='door'?(n>1?'doors':'door'):k==='window'?(n>1?'windows':'window'):k==='wcwindow'?(n>1?'small windows':'small window'):'air con'}`,
     moveL:'Move left',moveR:'Move right',remove:'Remove',heading:'OFFICE CONTAINER CONFIGURATION — MODULE-T UK',
-    addSmallWin:'WC window',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
+    addSmallWin:'WC window',otherColours:'Other colours',woodNote:'With wood-effect panels the frame is always RAL 7016 anthracite.',furnNote:'Furniture is shown for illustration only and is not included. It helps you judge the space and plan the layout.',furnChip:'Furniture is illustrative – not included',omegaNote:'Doors and windows sit between the fixed frame posts (omegas).',extrasTitle:'Extra options',exShutters:'Roller shutters on windows',exBars:'Security bars on windows',exPmr:'Accessible (PMR) door and sanitary',exHeight:'Internal height',
     extrasNote:'Extras affect the price; our team confirms them in your quote.',techTitle:'Technical options (internal)',tIns:'Insulation',tFloor:'Floor',
     insStd:'Standard (walls 50 mm PU, ceiling 40 mm PU)',insPu:'100 mm polyurethane (walls, ceiling) + floor',insRw:'100 mm rock wool (walls, ceiling) + floor',floorStd:'Standard (200 kg/m²)',floorRf:'Reinforced',teamTitle:'Module-T team sign-in',teamText:'This link opens the internal tools (technical sheet). Without the password the configurator opens in the normal visitor view.',teamPwL:'Team password',teamGo:'Sign in',teamSkip:'Continue as visitor',teamBad:'Wrong password.',teamOk:'Team mode on',teamMode:'Team mode',teamOut:'Sign out',sheetOpen:'Technical sheet (PDF)',sheetPrint:'Save as PDF / print',sheetClose:'Close',sheetRef:'Reference',sheetDate:'Date',sheetClient:'Client',sheetProject:'Project / site',sheetBy:'Prepared by',sheetNotes:'Notes',sheetHint:'In the print window choose “Save as PDF”, A4, margins: none.',why:{item:'Overlaps another item',furn:'Runs into a piece of furniture',wall:'Hits a partition wall',door:'Blocks a door',window:'Runs into a window',
       idoor:'Blocks an interior doorway',out:'Goes outside the cabin',short:'Too short for its door',min:'A partition must be at least 40 cm',inside:'Furniture or a partition inside is in the way',full:'No free space left'},undo:'Undo',undoAll:'Undo all',rights:'All rights reserved.',undone:'Undone',undoneAll:'Back to the starting configuration',hintRoom:'Drag an item to move it · drag empty space to turn the view',stInterior:'Interior',intTitle:'Interior layout',intPlans:'Start from a standard plan',
@@ -81,11 +82,11 @@ const STR={
     emptyWall:'Bu duvarda henüz bir şey yok.',at:'konum',area:'taban alanı',
     names:{door:'Kapı',window:'Pencere',wcwindow:'Küçük pencere',ac:'Klima dış ünitesi'},
     walls:{front:'Ön',right:'Sağ',back:'Arka',left:'Sol'},
-    rows:{extras:'Ekstralar',delivery:'Teslimat',model:'Model',size:'Ölçü',area:'Taban alanı',frame:'Şase',panel:'Panel ve kapı',openings:'Açıklıklar',none:'Yok',layout:'Yerleşim',furniture:'İç mekân',walls:'Bölmeler',electric:'Elektrik',custom:'Özel'},
+    rows:{sanitary:'Islak hacim ve mutfak',furnTag:'temsili, dahil değil',extras:'Ekstralar',delivery:'Teslimat',model:'Model',size:'Ölçü',area:'Taban alanı',frame:'Şase',panel:'Panel ve kapı',openings:'Açıklıklar',none:'Yok',layout:'Yerleşim',furniture:'İç mekân',walls:'Bölmeler',electric:'Elektrik',custom:'Özel'},
     readout:(s,d)=>`${s.ref} · ${fmt(s.length)} × ${fmt(s.depth)} × ${fmt(s.height)} m${d?' · '+(d==='flatpack'?'Flatpack':'Monoblok'):''}`,
     count:(n,k)=>`${n} ${k==='door'?'kapı':k==='window'?'pencere':k==='wcwindow'?'küçük pencere':'klima'}`,
     moveL:'Sola kaydır',moveR:'Sağa kaydır',remove:'Kaldır',heading:'OFİS KONTEYNERİ YAPILANDIRMASI — MODULE-T UK',
-    addSmallWin:'WC penceresi',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
+    addSmallWin:'WC penceresi',otherColours:'Diğer renkler',woodNote:'Ahşap görünümlü panelde çerçeve her zaman RAL 7016 antrasittir.',furnNote:'Mobilyalar yalnızca temsilidir ve ürüne dahil değildir; alanı görmeniz ve yerleşimi planlamanız için gösterilir.',furnChip:'Mobilyalar temsilidir – ürüne dahil değildir',omegaNote:'Kapı ve pencereler sabit ara dikmelerin (omega) arasına yerleşir.',extrasTitle:'Ekstra seçenekler',exShutters:'Pencerelerde panjur',exBars:'Pencerelerde güvenlik parmaklığı',exPmr:'Engelli erişimine uygun (PMR) kapı ve WC',exHeight:'İç yükseklik',
     extrasNote:'Ekstralar fiyatı etkiler; ekibimiz teklifte netleştirir.',techTitle:'Teknik seçenekler (iç ekip)',tIns:'Yalıtım',tFloor:'Zemin',
     insStd:'Standart (duvar 50 mm PU, tavan 40 mm PU)',insPu:'100 mm poliüretan (duvar, tavan) + zemin',insRw:'100 mm taş yünü (duvar, tavan) + zemin',floorStd:'Standart (200 kg/m²)',floorRf:'Güçlendirilmiş',teamTitle:'Module-T ekip girişi',teamText:'Bu bağlantı ekip içi araçları (teknik föy) açar. Şifre girmezsen konfigüratör normal müşteri görünümünde açılır.',teamPwL:'Ekip şifresi',teamGo:'Giriş yap',teamSkip:'Müşteri görünümüyle devam et',teamBad:'Şifre yanlış.',teamOk:'Ekip modu açık',teamMode:'Ekip modu',teamOut:'Çıkış',sheetOpen:'Teknik föy (PDF)',sheetPrint:'PDF olarak kaydet / yazdır',sheetClose:'Kapat',sheetRef:'Referans',sheetDate:'Tarih',sheetClient:'Müşteri',sheetProject:'Proje / şantiye',sheetBy:'Hazırlayan',sheetNotes:'Notlar',sheetHint:'Yazdırma penceresinde “PDF olarak kaydet”, A4 ve kenar boşluğu: yok seç.',why:{item:'Başka bir eşyayla çakışıyor',furn:'Bir eşyanın üstüne geliyor',wall:'Bölme duvarına çarpıyor',door:'Kapının önünü kapatıyor',window:'Pencerenin üstüne denk geliyor',
       idoor:'İç kapının geçişini kapatıyor',out:'Konteynerin dışına taşıyor',short:'Kapısı için çok kısa kalıyor',min:'Bölme en az 40 cm olmalı',inside:'İçerideki bir eşya veya bölme önünü kapatıyor',full:'Boş yer kalmadı'},undo:'Geri al',undoAll:'Tümünü geri al',rights:'Tüm hakları saklıdır.',undone:'Geri alındı',undoneAll:'Başlangıç yapılandırmasına dönüldü',hintRoom:'Taşımak için öğeyi sürükle · görünümü çevirmek için boş alanı sürükle',stInterior:'İç mekân',intTitle:'İç mekân yerleşimi',intPlans:'Standart bir planla başla',
@@ -122,14 +123,18 @@ const sz=()=>({...S.size,height:+(S.size.height+(S.opts.h-240)/100).toFixed(2)})
 let scene=null,nextId=1;
 const T=()=>STR[S.lang];
 function fmt(v,d=2){const s=v.toFixed(d).replace(/\.?0+$/,'');return S.lang==='tr'?s.replace('.',','):s;}
-const colour=id=>COLOURS.find(c=>c.id===id);
+const colour=id=>COLOURS.find(c=>c.id===id)||COLOURS[0];
 const say=t=>{$('announce').textContent=t;};
 
 // ---------- Placement rules ----------
 const span=(wall)=>{const len=wall==='front'||wall==='back'?S.size.length:S.size.depth;return [0.16+.08,len-.16-.08];};
+// Omegas: fixed intermediate frame posts on the long walls; openings must sit between them.
+const OMEGA_W=.15,OMEGA_GAP=.03;
+const omegaHit=(wall,u,w)=>(wall==='front'||wall==='back')&&(S.size.omegas||[]).some(p=>Math.abs(p-u)<w/2+OMEGA_W/2+OMEGA_GAP-1e-6);
 function fits(wall,type,u,ignoreId){
   const w=ITEMS[type].width,[a,b]=span(wall);
   if(u-w/2<a-1e-6||u+w/2>b+1e-6)return false;
+  if(omegaHit(wall,u,w))return false;
   if(!S.items.every(it=>it.id===ignoreId||it.wall!==wall||Math.abs(it.u-u)>=(w+ITEMS[it.type].width)/2+GAP-1e-6))return false;
   return !openingBlocked(wall,type,u);
 }
@@ -146,7 +151,7 @@ function freeSpot(wall,type){
   cands.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid));
   return cands.find(u=>fits(wall,type,u));
 }
-function resetItems(){S.items=S.size.defaults.map(([wall,type,u])=>({id:nextId++,wall,type,u}));}
+function resetItems(){S.items=[];for(const [wall,type,u] of S.size.defaults){const v=nearestFit(wall,type,u);if(v!==undefined)S.items.push({id:nextId++,wall,type,u:v});}}
 // Nearest position to u where the opening fits (plans are read from drawings, so nudge if needed).
 function nearestFit(wall,type,u){for(let k=0;k<=80;k++)for(const s of k?[1,-1]:[1]){const v=+(u+s*k*.025).toFixed(3);if(fits(wall,type,v))return v;}}
 
@@ -369,10 +374,10 @@ function renderHistory(){const st=startState();$('undo').disabled=!HIST.length;$
 
 function rebuild(){
   record();
-  if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:S.step===OPEN?S.wall:null,
+  if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],items:S.items,selectedWall:S.step===OPEN?S.wall:null,
     showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null},cutaway:S.step===INT,editRoom:S.step===INT});
   $('readout').textContent=T().readout(sz(),S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
-  $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('stage').dataset.mode=S.step===INT?'interior':'';
+  $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('furn-chip').hidden=!(S.step===INT&&S.furn.some(i=>!FURN[i.t].elec&&!WET.has(i.t)));$('stage').dataset.mode=S.step===INT?'interior':'';
   renderSizes();renderSwatches();renderWalls();renderItems();renderInterior();renderExtras();renderSummary();renderHistory();
 }
 function renderSizes(){
@@ -386,15 +391,29 @@ function renderSizes(){
     return b;
   }));
 }
+// Frame: RAL 9002, RAL 7016 or another standard RAL. Panels: the same plus wood effect.
+// Wood-effect panels always come with an RAL 7016 frame.
+function setColour(key,id){
+  S[key]=id;if(key==='panel'&&id==='wood')S.frame='anthracite';rebuild();
+}
 function renderSwatches(){
+  const t=T(),wood=S.panel==='wood';
   for(const [host,key,out] of [['frame-swatches','frame','frame-name'],['panel-swatches','panel','panel-name']]){
-    $(host).replaceChildren(...COLOURS.map(c=>{
-      const b=document.createElement('button');b.className='swatch'+(S[key]===c.id?' selected':'');b.style.setProperty('--c',c.hex);
-      b.setAttribute('aria-pressed',String(S[key]===c.id));b.setAttribute('aria-label',`${c[S.lang]} ${c.ral}`);
-      b.addEventListener('click',()=>{S[key]=c.id;rebuild();});return b;
-    }));
-    const c=colour(S[key]);$(out).value=`${c[S.lang]} (${c.ral})`;
+    const locked=key==='frame'&&wood;
+    const main=MAIN_COLOURS.filter(c=>key==='panel'||!c.panelOnly).map(c=>{
+      const b=document.createElement('button');b.className='swatch'+(S[key]===c.id?' selected':'')+(c.id==='wood'?' wood':'');b.style.setProperty('--c',c.hex);
+      b.setAttribute('aria-pressed',String(S[key]===c.id));b.setAttribute('aria-label',`${c[S.lang]} ${c.ral}`);b.title=`${c[S.lang]} · ${c.ral}`;
+      b.disabled=locked&&c.id!=='anthracite';
+      b.addEventListener('click',()=>setColour(key,c.id));return b;
+    });
+    const sel=document.createElement('select');sel.className='mini other-ral'+(colour(S[key]).other?' on':'');sel.disabled=locked;sel.setAttribute('aria-label',t.otherColours);
+    sel.innerHTML=`<option value="">${t.otherColours} ▾</option>`+RAL_OTHER.map(c=>`<option value="${c.id}"${S[key]===c.id?' selected':''}>${c.ral} · ${c[S.lang]}</option>`).join('');
+    sel.addEventListener('change',()=>{if(sel.value)setColour(key,sel.value);});
+    const dot=document.createElement('span');dot.className='other-dot';if(colour(S[key]).other)dot.style.background=colour(S[key]).hex;
+    $(host).replaceChildren(...main,sel,dot);
+    const c=colour(S[key]);$(out).value=c.id==='wood'?c[S.lang]:`${c[S.lang]} (${c.ral})`;
   }
+  $('wood-note').hidden=!wood;
 }
 function renderWalls(){
   const t=T();
@@ -436,14 +455,15 @@ function renderExtras(){
 function summaryRows(){
   const t=T(),r=t.rows,f=colour(S.frame),p=colour(S.panel);
   const rows=[[r.delivery,S.delivery?t.delivery[S.delivery]:'—'],[r.model,S.size.ref],[r.size,`${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(sz().height*100)} cm`],
-    [r.area,`${fmt(S.size.length*S.size.depth,1)} m²`],[r.frame,`${f[S.lang]} (${f.ral})`],[r.panel,`${p[S.lang]} (${p.ral})`]];
+    [r.area,`${fmt(S.size.length*S.size.depth,1)} m²`],[r.frame,`${f[S.lang]} (${f.ral})`],[r.panel,p.id==="wood"?p[S.lang]:`${p[S.lang]} (${p.ral})`]];
   for(const w of WALLS){
     const c=counts(w),parts=Object.entries(c).map(([k,n])=>t.count(n,k));
     rows.push([`${t.walls[w]}`,parts.length?parts.join(', '):r.none]);
   }
   rows.push([r.layout,S.plan?`${S.plan}${S.edited?` (${t.edited})`:''}`:(S.furn.length||S.parts.length?r.custom:r.none)]);
-  const fc={};for(const i of S.furn)if(!FURN[i.t].elec)fc[i.t]=(fc[i.t]||0)+1;
-  rows.push([r.furniture,Object.keys(fc).length?Object.entries(fc).map(([k,n])=>`${n} ${t.fl[k][n>1?1:0]}`).join(', '):r.none]);
+  const fc={},wc={};for(const i of S.furn){if(FURN[i.t].elec)continue;const m=WET.has(i.t)?wc:fc;m[i.t]=(m[i.t]||0)+1;}
+  rows.push([`${r.furniture} (${r.furnTag})`,Object.keys(fc).length?Object.entries(fc).map(([k,n])=>`${n} ${t.fl[k][n>1?1:0]}`).join(', '):r.none]);
+  if(Object.keys(wc).length)rows.push([r.sanitary,Object.entries(wc).map(([k,n])=>`${n} ${t.fl[k][n>1?1:0]}`).join(', ')]);
   if(S.parts.length){const dn=S.parts.filter(w=>w.door).length;rows.push([r.walls,`${S.parts.length} ${t.fl.wall[S.parts.length>1?1:0]}${dn?`, ${dn} ${dn>1?t.innerDoors:t.innerDoor}`:''}`]);}
   rows.push([r.extras,extrasText()||r.none]);
   rows.push([r.electric,`${nEl('socket')} ${t.sockets.toLowerCase()}, ${nEl('light')} ${t.lights}`]);
@@ -566,7 +586,7 @@ function useRef(ref){const m=/^([A-Z]+)(\d{4})(\d+)$/.exec(ref);if(!m)return;try
 let views=[];
 function captureViews(){
   if(!scene)return [];
-  const base={size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
+  const base={size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
   const out=[{src:scene.capture({...base,cutaway:false},35,18),cap:'Exterior'},{src:scene.capture({...base,cutaway:false},-145,18),cap:'Exterior, rear side'}];
   if(S.furn.length||S.parts.length)out.push({src:scene.capture({...base,cutaway:true},0,76,{room:true}),cap:'Interior layout'});
   rebuild();return out;
@@ -634,7 +654,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=16');
+  const {ContainerScene}=await import('./scene.js?v=17');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

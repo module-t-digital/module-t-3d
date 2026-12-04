@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=17">
+<link rel="stylesheet" href="./assets/style.css?v=18">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=19"></script>
+<script type="module" src="./assets/app.js?v=21"></script>
 </head>
 <body>
 <main class="app">
@@ -57,6 +57,7 @@
         </div>
         <div class="pack-label" id="pack-label" hidden></div>
         <img class="stage-mark" src="./assets/module-t-logo.png" alt="" aria-hidden="true" width="720" height="145">
+        <div class="furn-chip" id="furn-chip" data-i18n="furnChip" hidden>Furniture is illustrative – not included</div>
         <div class="reason" id="reason" role="status" aria-live="polite"></div>
         <p class="hint" id="hint">Drag to rotate · tap a wall to select it</p>
         <div class="overlay" id="loading"><span class="spinner"></span><span data-i18n="loading">Preparing the scene</span></div>
@@ -112,6 +113,7 @@
         <h2 data-i18n="colourTitle">Colours</h2>
         <div class="field"><span><span data-i18n="cFrame">Frame and corners</span> · <output id="frame-name"></output></span><div class="swatches" id="frame-swatches"></div></div>
         <div class="field"><span><span data-i18n="cPanel">Wall panels and door</span> · <output id="panel-name"></output></span><div class="swatches" id="panel-swatches"></div></div>
+        <p class="note" id="wood-note" data-i18n="woodNote" hidden>With wood-effect panels the frame is always RAL 7016 anthracite.</p>
         <small data-i18n="colourNote">Other RAL colours on request. Screen colours are indicative.</small>
       </section>
 
@@ -130,6 +132,7 @@
 
       <section class="step-panel" data-panel="3" hidden>
         <h2 data-i18n="intTitle">Interior layout</h2>
+        <p class="note furn-note" data-i18n="furnNote">Furniture is shown for illustration only and is not included. It helps you judge the space and plan the layout.</p>
         <div class="field"><span data-i18n="intPlans">Start from a standard plan</span><div class="plan-list" id="plan-list"></div></div>
         <p class="status ok" id="plan-status" role="status" aria-live="polite"></p>
         <button class="btn" id="plan-openings" hidden>Also place doors and windows as on the plan</button>
