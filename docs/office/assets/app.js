@@ -3,7 +3,7 @@
 import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=5';
 const COLOURS=[...MAIN_COLOURS,...RAL_OTHER];
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
-import {sheetHtml,COMPANIES} from './sheet.js?v=7';
+import {sheetHtml,COMPANIES} from './sheet.js?v=8';
 
 const STR={
   en:{
@@ -665,7 +665,7 @@ function captureViews(){
 }
 function renderSheet(){
   const f=$('sheet-form');
-  $('sheet-pages').innerHTML=sheetHtml({S:{...S,size:sz()},SIZES,ITEMS,COLOURS,company:'uk',ref:f.ref.value,date:f.date.value,client:f.client.value,project:f.project.value,by:f.by.value,notes:f.notes.value,views,logo:'./assets/module-t-logo.png'});
+  $('sheet-pages').innerHTML=sheetHtml({S:{...S,size:sz()},SIZES,ITEMS,COLOURS,company:'uk',ref:f.ref.value,date:f.date.value,client:f.client.value,project:f.project.value,by:f.by.value,notes:f.notes.value,views,logo:'./assets/module-t-logo.png',slots:Object.fromEntries(WALLS.map(w=>[w,slotsFor(w)]))});
 }
 function openSheet(){
   const f=$('sheet-form'),d=new Date();
@@ -727,7 +727,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=19');
+  const {ContainerScene}=await import('./scene.js?v=20');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

@@ -175,12 +175,15 @@ export function planSvg(S,SIZES,ITEMS){
 }
 
 // ---------- Elevations ----------
-export function elevationSvg(S,ITEMS,wall){
+export function elevationSvg(S,ITEMS,wall,d0={}){
   const L=Math.round((wall==='front'||wall==='back'?S.size.length:S.size.depth)*100),H=Math.round(S.size.height*100),B=22,P=16,o=[],M=50;
   o.push(`<rect x="0" y="0" width="${L}" height="${H}" class="panel"/>`);
   for(let x=P+25;x<L-P;x+=25)o.push(`<line x1="${x}" y1="${B}" x2="${x}" y2="${H-B}" class="rib"/>`);
   o.push(`<rect x="0" y="0" width="${L}" height="${B}" class="frame"/><rect x="0" y="${H-B}" width="${L}" height="${B}" class="frame"/>`);
   for(const x of [0,L-P])o.push(`<rect x="${x}" y="0" width="${P}" height="${H}" class="frame"/>`);
+  // panel joints (1000 mm panels), not across openings
+  {const ops=S.items.filter(i=>i.wall===wall&&ITEMS[i.type].opening).map(i=>[i.u*100-ITEMS[i.type].width*50-2,i.u*100+ITEMS[i.type].width*50+2]);
+   for(const j of [...new Set((d0.slots?.[wall]||[]).flatMap(s=>[Math.round(s*100-50),Math.round(s*100+50)]))])if(j>20&&j<L-20&&!ops.some(([p,q])=>j>p&&j<q))o.push(`<line x1="${j}" y1="${B}" x2="${j}" y2="${H-B}" class="joint"/>`);}
   if(wall==='front'||wall==='back')for(const u of S.size.omegas||[])o.push(`<rect x="${u*100-7.5}" y="${B}" width="15" height="${H-2*B}" class="frame"/>`);
   for(const it of S.items.filter(i=>i.wall===wall)){
     const sp=ITEMS[it.type],w=sp.width*100,h=sp.height*100,x=it.u*100-w/2,y=H-sp.bottom*100-h;
@@ -255,9 +258,9 @@ export function sheetHtml(d){
   page(`<div class="sh-title"><h1>${esc(model)}${S.edited?' <small>(modified)</small>':''}</h1><p>${Math.round(S.size.length*100)} × ${Math.round(S.size.depth*100)} × ${Math.round(S.size.height*100)} cm · ${area} m² · ${S.delivery==='flatpack'?'Flatpack':'Monoblock'}</p></div>
     ${meta?`<dl class="sh-meta">${meta}</dl>`:''}
     <figure class="sh-fig"><figcaption>PLAN</figcaption>${planSvg(S,d.SIZES,d.ITEMS)}<p class="sh-legend"><span class="lg lt"></span> LED light fitting 2 × 36 W <span class="lg so"></span> double socket <span class="lg dr"></span> door swing · Furniture is indicative and not included.</p></figure>
-    <figure class="sh-fig"><figcaption>FRONT VIEW</figcaption>${elevationSvg(S,d.ITEMS,'front')}</figure>`);
+    <figure class="sh-fig"><figcaption>FRONT VIEW</figcaption>${elevationSvg(S,d.ITEMS,'front',d)}</figure>`);
   // 2. Other elevations
-  page(`<div class="sh-elev">${['back','left','right'].map(w=>`<figure class="sh-fig"><figcaption>${{back:'REAR VIEW',left:'LEFT VIEW',right:'RIGHT VIEW'}[w]}</figcaption>${elevationSvg(S,d.ITEMS,w)}</figure>`).join('')}</div>
+  page(`<div class="sh-elev">${['back','left','right'].map(w=>`<figure class="sh-fig"><figcaption>${{back:'REAR VIEW',left:'LEFT VIEW',right:'RIGHT VIEW'}[w]}</figcaption>${elevationSvg(S,d.ITEMS,w,d)}</figure>`).join('')}</div>
     <p class="sh-note">Views from outside. Door, window and light positions as configured; dimensions in cm.</p>`);
   // 3. Project specification
   const sp=projectSpec(S,d.COLOURS);

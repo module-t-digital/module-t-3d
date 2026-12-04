@@ -75,7 +75,7 @@ export class ContainerScene{
       selBad:new THREE.MeshBasicMaterial({color:0xd0273e,transparent:true,opacity:.3,depthWrite:false}),
       lineOk:new THREE.LineBasicMaterial({color:0x2e9a52}),lineBad:new THREE.LineBasicMaterial({color:0xd0273e}),
       dark:new THREE.MeshStandardMaterial({color:0x22272b,roughness:.6}),
-      joint:new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}),
+      joint:new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.5}),jointHi:new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55}),
       pvc:new THREE.MeshStandardMaterial({color:0xf4f5f4,roughness:.35}),
       glass:new THREE.MeshStandardMaterial({color:0x50687a,roughness:.04,metalness:.55,transparent:true,opacity:.6,envMapIntensity:1.6}),
       metal:new THREE.MeshStandardMaterial({color:0xb9bec2,roughness:.25,metalness:.9}),
@@ -191,7 +191,9 @@ export class ContainerScene{
       for(const u of joints){
         if(u<.2||u>f.len-.2||om.some(p=>Math.abs(p-u)<.12)||ops.some(([p,q])=>u>p&&u<q))continue;
         const p=o.clone().addScaledVector(a,u).addScaledVector(n,-INSET+.002);p.y=(BASE+H-TOP)/2;
-        this.box(.012,H-BASE-TOP,.004,this.mat.joint,p.toArray(),rot,this.open,false);
+        // shadow gap with a light edge beside it, as on the real panels
+        this.box(.018,H-BASE-TOP,.004,this.mat.joint,p.toArray(),rot,this.open,false);
+        this.box(.008,H-BASE-TOP,.004,this.mat.jointHi,p.clone().addScaledVector(a,.013).addScaledVector(n,.0005).toArray(),rot,this.open,false);
       }
     }
     // Omegas: fixed intermediate frame posts on the long walls, bolted top and bottom, with lifting eyes on the roof rail.
