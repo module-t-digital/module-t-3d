@@ -18,7 +18,7 @@ export const SIZES = [
     defaults:[['front','window',0.74],['front','door',3.0],['front','window',5.26]],
     omegas:[1.35,4.65],
     // Panel slots (centres, m) on the long walls, from the factory drawing: 1000 mm panels between the omegas.
-    slots:[0.85,1.99,2.99,3.99,5.13]},
+    slots:[0.77,1.99,2.99,3.99,5.23]},
   {id:'10000', ref:'OC-A10000', length:10.0, depth:2.4, height:2.6,
     defaults:[['front','window',1.1],['front','door',3.15],['front','window',6.4],['front','window',8.9]],
     omegas:[2.15,5.0,7.85]}

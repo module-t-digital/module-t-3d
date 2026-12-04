@@ -1,6 +1,6 @@
 // © 2026 Module-T. All rights reserved. Proprietary software — see docs/office/LICENSE.txt.
 // No copying, modification or redistribution without written permission from Module-T.
-import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=5';
+import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=6';
 const COLOURS=[...MAIN_COLOURS,...RAL_OTHER];
 import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones,roomAreas} from './plans.js?v=6';
 import {sheetHtml,COMPANIES} from './sheet.js?v=11';
@@ -134,6 +134,8 @@ const say=t=>{$('announce').textContent=t;};
 const span=(wall)=>{const len=wall==='front'||wall==='back'?S.size.length:S.size.depth;return [0.16+.08,len-.16-.08];};
 // Omegas: fixed intermediate frame posts on the long walls; openings must sit between them.
 const OMEGA_W=.15,OMEGA_GAP=.03;
+// panel openings may come close to an omega but never overlap it
+const omegaClash=(wall,u,w)=>(wall==='front'||wall==='back')&&(S.size.omegas||[]).some(p=>Math.abs(p-u)<w/2+OMEGA_W/2+.01);
 const omegaHit=(wall,u,w)=>(wall==='front'||wall==='back')&&(S.size.omegas||[]).some(p=>Math.abs(p-u)<w/2+OMEGA_W/2+OMEGA_GAP-1e-6);
 // Panel slots: walls are built from 1000 mm panels; a standard door or window replaces one panel.
 // 6 m long walls use the slots from the factory drawing; other walls: 1000 mm panels centred between
@@ -157,7 +159,7 @@ function fits(wall,type,u,ignoreId,interior=true){
   const w=ITEMS[type].width,[a,b]=span(wall),slot=SLOTTED.has(type);
   if(slot&&!slotsFor(wall).some(s=>Math.abs(s-u)<.005))return false;
   if(!slot&&(u-w/2<a-1e-6||u+w/2>b+1e-6))return false;
-  if(!slot&&omegaHit(wall,u,w))return false; // slots already sit between the omegas
+  if(slot?omegaClash(wall,u,w):omegaHit(wall,u,w))return false;
   // two panel openings may sit in neighbouring slots; otherwise keep the usual gap
   if(!S.items.every(it=>it.id===ignoreId||it.wall!==wall||(slot&&SLOTTED.has(it.type)?Math.abs(it.u-u)>.01:Math.abs(it.u-u)>=(w+ITEMS[it.type].width)/2+GAP-1e-6)))return false;
   return !interior||!openingBlocked(wall,type,u);
