@@ -513,6 +513,9 @@ function setStep(i,{look=true}={}){
   document.querySelectorAll('[data-panel]').forEach(p=>{p.hidden=+p.dataset.panel!==S.step;});
   document.querySelectorAll('[data-step]').forEach(b=>{const on=+b.dataset.step===S.step;b.classList.toggle('active',on);b.classList.toggle('done',+b.dataset.step<S.step);});
   $('step-prev').hidden=S.step===0;$('step-next').hidden=S.step===SUM;
+  // The next button names the next step; the quote button stays secondary until the summary step.
+  {const t=T(),names=[...document.querySelectorAll('.step span')].map(e=>e.textContent);$('next-label').textContent=S.step<SUM?`${t.next}: ${names[S.step+1]||''}`:t.next;}
+  $('quote-main').classList.toggle('is-final',S.step===SUM);
   rebuild();
   if(look&&scene){if(S.step===OPEN)scene.look(AZ[S.wall],8,{wall:S.wall});else if(S.step===INT)scene.look(0,76,{room:true});else scene.look(35,18);}
 }

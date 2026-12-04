@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <title>Office Container Configurator | Module-T UK</title>
 <link rel="icon" href="../sn24/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./assets/style.css?v=18">
+<link rel="stylesheet" href="./assets/style.css?v=19">
 <script>
 /* If anything stops the 3D scene from starting, show the reason instead of an endless spinner. */
 (function(){
@@ -19,7 +19,7 @@
   setTimeout(function(){show('Timeout: the 3D scene did not start within 25 s.');},25000);
 })();
 </script>
-<script type="module" src="./assets/app.js?v=21"></script>
+<script type="module" src="./assets/app.js?v=22"></script>
 </head>
 <body>
 <main class="app">
@@ -191,7 +191,7 @@
 
       <div class="step-nav">
         <button class="btn" id="step-prev" data-i18n="prev" hidden>Back</button>
-        <button class="btn btn-dark" id="step-next" data-i18n="next">Next</button>
+        <button class="btn btn-dark btn-next" id="step-next"><span id="next-label">Next</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       </div>
 
       <button class="cta cta-main" id="quote-main"><span data-i18n="quoteMain">Request a quote</span><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>

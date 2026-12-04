@@ -383,3 +383,14 @@ select.mini{width:auto;padding:6px 30px 6px 10px;font-size:13px}
 .furn-chip{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:5;background:#fff8e6;border:1px solid #f0d48a;color:#7a5a12;font-size:12px;font-weight:600;border-radius:14px;padding:5px 12px;white-space:nowrap;pointer-events:none}
 .furn-chip[hidden]{display:none}
 @media (max-width:640px){.furn-chip{font-size:11px;top:8px}}
+/* Step navigation: big Next, quiet quote button until the summary step */
+.step-nav{align-items:stretch}
+.btn-next{flex:1;display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;font-size:15px;font-weight:700}
+.btn-next svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.btn-next:disabled{opacity:.45}
+#step-prev{padding:14px 16px}
+.cta-main:not(.is-final){background:#fff;color:var(--red);border:1.5px solid #e7c2c9;padding:11px 16px;font-size:12.5px;box-shadow:none}
+.cta-main:not(.is-final):hover{background:#fbeef0;border-color:var(--red)}
+.cta-main.is-final{padding:20px 20px;font-size:17px;box-shadow:0 8px 24px #ba1f3540;animation:ctaPulse 2.4s ease-in-out 3}
+@keyframes ctaPulse{0%,100%{box-shadow:0 8px 24px #ba1f3540}50%{box-shadow:0 8px 34px #ba1f3580,0 0 0 6px #ba1f3518}}
+@media (prefers-reduced-motion:reduce){.cta-main.is-final{animation:none}}
