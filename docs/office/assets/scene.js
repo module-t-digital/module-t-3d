@@ -162,13 +162,11 @@ export class ContainerScene{
     this.mat.pvc.color.set(this.isWood?'#2f3438':'#f4f5f4');
     const F=this.mat.frame,corners=[];
     for(const x of [-L/2+POST/2,L/2-POST/2])for(const z of [-D/2+POST/2,D/2-POST/2])corners.push([x,z]);
-    // Base frame (stays put when packed): bottom rails, castings, forklift pockets, floor.
+    // Base frame (stays put when packed): bottom rails, castings, floor.
     this.layer=this.base;
     for(const z of [-D/2+POST/2,D/2-POST/2])this.box(L,BASE,POST,F,[0,BASE/2,z]);
     for(const x of [-L/2+POST/2,L/2-POST/2])this.box(POST,BASE,D-2*POST,F,[x,BASE/2,0]);
     for(const [x,z] of corners)this.box(POST+.006,.1,POST+.006,this.mat.dark,[x,.05,z],0,this.base,false);
-    const pockets=L>=5?[-L*.2,L*.2]:[-L*.22,L*.22];
-    for(const px of pockets)for(const s of [-1,1])this.box(.36,.1,.02,this.mat.dark,[px,BASE*.42,s*(D/2+.001)],0,this.base,false);
     this.box(L-2*POST,.02,D-2*POST,this.mat.floor,[0,BASE+.01,0],0,this.base,false);
     // Roof frame (comes down onto the base when packed).
     this.layer=this.top;
