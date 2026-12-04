@@ -2,8 +2,8 @@
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=5';
 const COLOURS=[...MAIN_COLOURS,...RAL_OTHER];
-import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=4';
-import {sheetHtml,COMPANIES} from './sheet.js?v=8';
+import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones} from './plans.js?v=5';
+import {sheetHtml,COMPANIES} from './sheet.js?v=9';
 
 const STR={
   en:{
@@ -232,7 +232,25 @@ function clampItem(it){
     const d=it.d||sp.d,side=[[it.y,'b'],[D-it.y,'f'],[it.x,'l'],[L-it.x,'r']].sort((p,q)=>p[0]-q[0])[0][1];
     if(side==='b'){it.r=0;it.y=MARGIN+d/2;}else if(side==='f'){it.r=180;it.y=D-MARGIN-d/2;}else if(side==='l'){it.r=90;it.x=MARGIN+d/2;}else{it.r=270;it.x=L-MARGIN-d/2;}
   }
+  if(sp.against)snapToWall(it);
   const [fw,fd]=footprint(it);it.x=Math.round(clamp(it.x,MARGIN+fw/2,L-MARGIN-fw/2));it.y=Math.round(clamp(it.y,MARGIN+fd/2,D-MARGIN-fd/2));return it;
+}
+// WC, washbasin, shower and kitchenette stand with their back to the nearest wall face: an outer wall or a
+// side of a partition (only where the partition actually runs). r = direction the front faces.
+function snapToWall(it){
+  const L=LC(),D=DC(),sp=FURN[it.t],d=it.d||sp.d,h=3,faces=[
+    {dist:it.y,      r:0,  set:()=>{it.y=MARGIN+d/2;}},
+    {dist:D-it.y,    r:180,set:()=>{it.y=D-MARGIN-d/2;}},
+    {dist:it.x,      r:90, set:()=>{it.x=MARGIN+d/2;}},
+    {dist:L-it.x,    r:270,set:()=>{it.x=L-MARGIN-d/2;}}];
+  for(const p of S.parts){
+    if(p.a[0]===p.b[0]){const x=p.a[0],y0=Math.min(p.a[1],p.b[1]),y1=Math.max(p.a[1],p.b[1]);if(it.y<y0||it.y>y1)continue;
+      if(it.x<x)faces.push({dist:x-it.x,r:270,set:()=>{it.x=x-h-d/2;}});else faces.push({dist:it.x-x,r:90,set:()=>{it.x=x+h+d/2;}});}
+    else if(p.a[1]===p.b[1]){const y=p.a[1],x0=Math.min(p.a[0],p.b[0]),x1=Math.max(p.a[0],p.b[0]);if(it.x<x0||it.x>x1)continue;
+      if(it.y<y)faces.push({dist:y-it.y,r:180,set:()=>{it.y=y-h-d/2;}});else faces.push({dist:it.y-y,r:0,set:()=>{it.y=y+h+d/2;}});}
+  }
+  // keep the current facing when that wall is almost as close (so plans keep their drawn orientation)
+  const score=f=>f.dist-(f.r===(it.r||0)?15:0),f=faces.sort((p,q)=>score(p)-score(q))[0];it.r=f.r;f.set();
 }
 function clampWall(w){
   const L=LC(),D=DC();
@@ -244,8 +262,8 @@ function planOpenings(p){S.items=[];for(const [wall,type,u] of p.openings){const
 // A plan brings its doors and windows, unless the visitor has already arranged their own: then only the interior changes.
 function applyPlan(p){
   const t=T(),keep=S.openEdited;$('int-status').textContent='';
-  S.furn=p.items.map(i=>clampItem({...i,id:nextId++}));
   S.parts=p.walls.map(w=>clampWall({id:nextId++,a:[...w.a],b:[...w.b],door:w.door?{...w.door}:null}));
+  S.furn=p.items.map(i=>clampItem({...i,id:nextId++}));
   let shifted=0;
   if(!keep)planOpenings(p);
   else{ // the visitor's own doors/windows stay, but any that a partition or furniture of the new plan would block move along their wall
@@ -328,7 +346,7 @@ function addWall(){
   $('int-status').textContent=T().noWallSpace;say(T().noWallSpace);showReason('full');
 }
 function rotateSel(){
-  const o=S.furn.find(i=>i.id===S.sel);if(!o||FURN[o.t].wall)return;
+  const o=S.furn.find(i=>i.id===S.sel);if(!o||FURN[o.t].wall||FURN[o.t].against)return;
   // Rotate in place; if that overlaps something, try the nearest free spot within 40 cm.
   const r=(o.r||0)+90;let best=null;
   for(let k=0;k<=4&&!best;k++)for(let dx=-k*10;dx<=k*10&&!best;dx+=10)for(let dy=-k*10;dy<=k*10&&!best;dy+=10){
@@ -397,7 +415,7 @@ function renderInterior(){
   const sel=S.sel!=null?findRoom(S.sel):null,bar=$('sel-bar');bar.hidden=!sel;
   if(sel){
     const isWall=!!sel.a;$('sel-name').textContent=isWall?t.f.wall:t.f[sel.t];
-    $('sel-rot').hidden=isWall||!!FURN[sel.t].wall;$('sel-door').hidden=!isWall;$('sel-len').hidden=!isWall;
+    $('sel-rot').hidden=isWall||!!FURN[sel.t].wall||!!FURN[sel.t].against;$('sel-door').hidden=!isWall;$('sel-len').hidden=!isWall;
     if(isWall)$('n-len').textContent=`${Math.round(wallLen(sel))} cm`;
     if(isWall)$('sel-door').textContent=sel.door?t.removeDoorIn:t.addDoorIn;
   }
@@ -727,7 +745,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=21');
+  const {ContainerScene}=await import('./scene.js?v=22');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

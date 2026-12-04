@@ -5,7 +5,7 @@
 // Builds A4 pages from the current configuration: plan + front view, elevations, project specification,
 // 3D views and the general specification. Printed to PDF with the browser (one page per sheet).
 
-import {FURN,WET,itemRect} from './plans.js?v=4';
+import {FURN,WET,itemRect} from './plans.js?v=5';
 
 // ---------- Company data (one entry per Module-T company; only UK is used for now) ----------
 export const COMPANIES = {

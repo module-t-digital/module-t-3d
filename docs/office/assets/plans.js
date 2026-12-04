@@ -21,10 +21,11 @@ export const FURN = {
   acin:    {w:85,  d:25,  group:'services', wall:true},
   socket:  {w:16,  d:6,   group:'services', wall:true, elec:true},
   light:   {w:120, d:22,  group:'services', ceil:true, elec:true},
-  kitchen: {w:100, d:60,  group:'sanitary'},
-  wc:      {w:40,  d:65,  group:'sanitary'},
-  basin:   {w:50,  d:40,  group:'sanitary'},
-  shower:  {w:90,  d:100, group:'sanitary'}
+  // against: stands with its back to a wall (outer wall or partition); placed and turned automatically.
+  kitchen: {w:100, d:60,  group:'sanitary', against:true},
+  wc:      {w:40,  d:65,  group:'sanitary', against:true},
+  basin:   {w:50,  d:40,  group:'sanitary', against:true},
+  shower:  {w:90,  d:100, group:'sanitary', against:true}
 };
 
 const mirror=(L,list)=>list.map(i=>({...i,x:L-i.x,r:i.r===90?270:i.r===270?90:i.r}));
