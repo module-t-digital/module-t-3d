@@ -35,6 +35,12 @@ SN-24 görüntüleyici ayrı proje: `sn24/` + `docs/sn24/` — bu sohbette ona d
 - Açıklık–iç mekân çakışması (5. adım): kapı/pencere ‹ › ile kaydırılırken ya da eklenirken iç mekândaki eşya/bölme engel olursa durur, çatı gizlenir, engel kırmızı yanar ve kutu çıkar: "Eşyayı kenara kaydır" (eşyaları en yakın boş yere taşır, kapıyı istenen yere koyar; bölmede yok), "Engelin ötesine atla", "Vazgeç".
 - Mobilyalar temsilidir ibaresi: iç mekân panelinde not, 3D'de sarı etiket, özette "(temsili, dahil değil)", föyde lejant ve şartname satırı. Islak hacim özet satırı ayrı.
 
+## Otomatik kural testi (4 Aralık)
+- `office/tests/run_rules.py` + `rules_fuzz.js` (rastgele işlem: plan, açıklık ekle/kaydır/sil, eşya ekle/taşı/sil, bölme ekle/uzat, iç kapı, renk, ölçü) ve `rules_plans.js` (15 plan). `?debug=1` ile app.js `window.__mt` kancası açılır.
+- Kurallar: kapı/pencere panel yuvasında, omegaya/köşeye/birbirine binmiyor, içeriden engellenmiyor; eşyalar konteyner içinde, çakışmasız, kapı geçişleri boş; ıslak hacim tüm genişliğiyle bir duvara/bölmeye yaslı; bölmeler içeride, ≥40 cm, kapısı duvarda, kapı geçişi başka bölmeye değmiyor; klima iç/dış çifti tam; oda alanları toplamı ≤ taban.
+- Bulunup düzeltilenler: plan/boş iç mekânda eşsiz klima dış ünitesi; prizin üstüne bölme; iç kapı geçişinin başka bölmeye değmesi; bölmenin kendi doğrultusunda dışarı taşınması; bölme değişince havada kalan klozet/tezgâh (artık yeniden yaslanır, yer yoksa değişiklik geri alınır); kısa bölmeye yarım yaslanan tezgâh; LED'ler artık oda başına (8 m²'de bir).
+- HER DEĞİŞİKLİKTEN SONRA çalıştır; 0 ihlal beklenir.
+
 ## Teknik föy (iç ekip, 2 Aralık 2026)
 - Amaç: mimarın elle çizdiği plan + iş emrini (fiche technique) konfigüratörden otomatik üretmek. Şimdilik sadece Module-T UK (EN); başarılı olursa diğer şirketler.
 - İç mod: `?internal=1` ile açılınca sayfa içi "Module-T ekip girişi" kartı çıkar (tarayıcı prompt'u değil; iptal = normal müşteri görünümü). Ekip modunda başlıkta "Ekip modu · Çıkış" etiketi var. Şifre (kodda yalnız SHA-256 özeti, TEAM_HASH). Doğru şifre tarayıcıda hatırlanır; `?internal=0` çıkış yapar. Özet adımında "Teknik föy (PDF)" düğmesi çıkar. Şifre kullanıcıya sohbette verildi; repoya yazılmadı. Bu gerçek erişim kontrolü değil (statik, herkese açık site) — gerçek koruma için iç aracı ayrı, girişli bir yere taşımak gerekir (Cloudflare Access veya Google Workspace'e kısıtlı Apps Script önerildi).

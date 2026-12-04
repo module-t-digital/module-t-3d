@@ -169,9 +169,9 @@ export function roomAreas(L,D,walls){
   for(const w of walls){const [x0,y0,x1,y1]=wallRect(w);
     for(let i=Math.max(0,Math.floor(x0/c));i<Math.min(nx,Math.ceil(x1/c));i++)for(let j=Math.max(0,Math.floor(y0/c));j<Math.min(ny,Math.ceil(y1/c));j++)g[j*nx+i]=-1;}
   const out=[];let id=0;
-  for(let s=0;s<nx*ny;s++){if(g[s])continue;id++;const st=[s];g[s]=id;let n=0,sx=0,sy=0;
-    while(st.length){const k=st.pop(),i=k%nx,j=(k-i)/nx;n++;sx+=i;sy+=j;
+  for(let s=0;s<nx*ny;s++){if(g[s])continue;id++;const st=[s];g[s]=id;let n=0,sx=0,sy=0,i0=1e9,i1=-1,j0=1e9,j1=-1;
+    while(st.length){const k=st.pop(),i=k%nx,j=(k-i)/nx;n++;sx+=i;sy+=j;i0=Math.min(i0,i);i1=Math.max(i1,i);j0=Math.min(j0,j);j1=Math.max(j1,j);
       for(const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=nx||b>=ny)continue;const q=b*nx+a;if(!g[q]){g[q]=id;st.push(q);}}}
-    const area=n*c*c/10000;if(area>=.5)out.push({x:(sx/n+.5)*c,y:(sy/n+.5)*c,area});}
+    const area=n*c*c/10000;if(area>=.5)out.push({x:(sx/n+.5)*c,y:(sy/n+.5)*c,area,x0:i0*c,x1:(i1+1)*c,y0:j0*c,y1:(j1+1)*c});}
   return out;
 }

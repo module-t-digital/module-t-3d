@@ -2,8 +2,8 @@
 // No copying, modification or redistribution without written permission from Module-T.
 import {SIZES,ITEMS,COLOURS as MAIN_COLOURS,RAL_OTHER,QUOTE_ENDPOINT,CONTACT_URL} from './config.js?v=6';
 const COLOURS=[...MAIN_COLOURS,...RAL_OTHER];
-import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones,roomAreas} from './plans.js?v=6';
-import {sheetHtml,COMPANIES} from './sheet.js?v=11';
+import {PLANS,FURN,WET,itemRect,wallRect,hits,layer,openingZones,innerDoorZones,roomAreas} from './plans.js?v=7';
+import {sheetHtml,COMPANIES} from './sheet.js?v=12';
 
 const STR={
   en:{
@@ -181,7 +181,7 @@ function showConflict(c){
 }
 // Place the opening where asked and move the furniture in its way to the nearest free spots.
 function resolveMove(){
-  const c=conflict;if(!c)return;const t=T(),backup=JSON.stringify({i:S.items,f:S.furn});
+  const c=conflict;if(!c||c.blk.parts.length)return;const t=T(),backup=JSON.stringify({i:S.items,f:S.furn});
   let it=S.items.find(i=>i.id===c.id);
   if(it)it.u=c.u;else{it={id:nextId++,wall:c.wall,type:c.type,u:c.u};S.items.push(it);}
   for(const b of c.blk.furn){
@@ -215,14 +215,16 @@ function nearestFit(wall,type,u){return [...cands(wall,type)].sort((p,q)=>Math.a
 // ---------- Interior ----------
 const LC=()=>Math.round(S.size.length*100),DC=()=>Math.round(S.size.depth*100),MARGIN=10;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resetInterior(){S.openEdited=false;S.kept=false;S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;autoElectrics(2,LIGHTS[S.size.id]||2);}
+function resetInterior(){S.openEdited=false;S.kept=false;S.plan=null;S.edited=false;S.furn=[];S.parts=[];S.sel=null;autoElectrics(2);}
 const nEl=t=>S.furn.filter(i=>i.t===t).length;
 // Sockets and LED lights are real items: placed automatically (lights spread along the cabin, sockets on the walls
 // near the desks) and then moved like furniture.
 function placeNear(t,tx,ty){const it=freeItemSpot({id:nextId++,t,x:tx,y:ty,r:0},tx,ty);if(it)S.furn.push(it);return it;}
-function autoElectrics(nSock,nLight){
+function autoElectrics(nSock){
   const L=LC(),D=DC();
-  for(let i=0;i<nLight;i++)placeNear('light',Math.round(L*(i+.5)/nLight),Math.round(D/2));
+  // LED fittings: every room gets its own, one per ~8 m², spread along the room, in its back half
+  for(const r of roomAreas(L,D,S.parts)){const n=Math.max(1,Math.round(r.area/8)),wide=n===1||r.x1-r.x0>=r.y1-r.y0;
+    for(let i=0;i<n;i++)wide?placeNear('light',Math.round(r.x0+(r.x1-r.x0)*(i+.5)/n),Math.round(r.y0+(r.y1-r.y0)*.3)):placeNear('light',Math.round(r.x0+(r.x1-r.x0)*.5),Math.round(r.y0+(r.y1-r.y0)*(i+.5)/n));}
   const desks=S.furn.filter(i=>i.t==='desk');
   for(let i=0;i<nSock;i++){const d=desks[i];placeNear('socket',d?d.x:Math.round(L*(i+.5)/nSock),d?Math.max(0,d.y-60):0);}
 }
@@ -240,16 +242,19 @@ function clampItem(it){
 // WC, washbasin, shower and kitchenette stand with their back to the nearest wall face: an outer wall or a
 // side of a partition (only where the partition actually runs). r = direction the front faces.
 function snapToWall(it){
-  const L=LC(),D=DC(),sp=FURN[it.t],d=it.d||sp.d,h=3,faces=[
+  const L=LC(),D=DC(),sp=FURN[it.t],d=it.d||sp.d,w=it.w||sp.w,h=3,faces=[
     {dist:it.y,      r:0,  set:()=>{it.y=MARGIN+d/2;}},
     {dist:D-it.y,    r:180,set:()=>{it.y=D-MARGIN-d/2;}},
     {dist:it.x,      r:90, set:()=>{it.x=MARGIN+d/2;}},
     {dist:L-it.x,    r:270,set:()=>{it.x=L-MARGIN-d/2;}}];
   for(const p of S.parts){
-    if(p.a[0]===p.b[0]){const x=p.a[0],y0=Math.min(p.a[1],p.b[1]),y1=Math.max(p.a[1],p.b[1]);if(it.y<y0||it.y>y1)continue;
-      if(it.x<x)faces.push({dist:x-it.x,r:270,set:()=>{it.x=x-h-d/2;}});else faces.push({dist:it.x-x,r:90,set:()=>{it.x=x+h+d/2;}});}
-    else if(p.a[1]===p.b[1]){const y=p.a[1],x0=Math.min(p.a[0],p.b[0]),x1=Math.max(p.a[0],p.b[0]);if(it.x<x0||it.x>x1)continue;
-      if(it.y<y)faces.push({dist:y-it.y,r:180,set:()=>{it.y=y-h-d/2;}});else faces.push({dist:it.y-y,r:0,set:()=>{it.y=y+h+d/2;}});}
+    // only where the partition backs the item's whole width
+    if(p.a[0]===p.b[0]){const x=p.a[0],y0=Math.min(p.a[1],p.b[1]),y1=Math.max(p.a[1],p.b[1]),yc=clamp(it.y,Math.max(y0,MARGIN)+w/2,Math.min(y1,D-MARGIN)-w/2);
+      if(yc-w/2<y0-5||yc+w/2>y1+5||Math.abs(yc-it.y)>w/2)continue;
+      if(it.x<x)faces.push({dist:x-it.x,r:270,set:()=>{it.x=x-h-d/2;it.y=yc;}});else faces.push({dist:it.x-x,r:90,set:()=>{it.x=x+h+d/2;it.y=yc;}});}
+    else if(p.a[1]===p.b[1]){const y=p.a[1],x0=Math.min(p.a[0],p.b[0]),x1=Math.max(p.a[0],p.b[0]),xc=clamp(it.x,Math.max(x0,MARGIN)+w/2,Math.min(x1,L-MARGIN)-w/2);
+      if(xc-w/2<x0-5||xc+w/2>x1+5||Math.abs(xc-it.x)>w/2)continue;
+      if(it.y<y)faces.push({dist:y-it.y,r:180,set:()=>{it.y=y-h-d/2;it.x=xc;}});else faces.push({dist:it.y-y,r:0,set:()=>{it.y=y+h+d/2;it.x=xc;}});}
   }
   // keep the current facing when that wall is almost as close (so plans keep their drawn orientation)
   const score=f=>f.dist-(f.r===(it.r||0)?15:0),f=faces.sort((p,q)=>score(p)-score(q))[0];it.r=f.r;f.set();
@@ -276,12 +281,19 @@ function applyPlan(p){
       else{planOpenings(p);shifted=-1;break;} // no room on that wall: fall back to the plan's own doors and windows
     }
   }
-  S.kept=keep&&shifted>=0;
+  S.kept=keep&&shifted>=0;fixAcPairs();
   S.plan=p.id;S.edited=false;S.sel=null;
-  autoElectrics(Math.max(2,S.furn.filter(i=>i.t==='desk').length),LIGHTS[S.size.id]||2);
+  autoElectrics(Math.max(2,S.furn.filter(i=>i.t==='desk').length));
   $('plan-status').textContent=(!S.kept?t.planApplied:shifted>0?t.planKeptMoved.replace('{n}',shifted):t.planKept).replace('{id}',p.id);rebuild();say(p.id);
 }
-function chooseEmpty(){resetInterior();$('plan-status').textContent='';$('int-status').textContent='';rebuild();}
+function chooseEmpty(){resetInterior();fixAcPairs();$('plan-status').textContent='';$('int-status').textContent='';rebuild();}
+// Every outdoor AC unit needs its indoor unit (and the other way round), e.g. after the interior was replaced.
+function fixAcPairs(){
+  for(const ac of S.items.filter(i=>i.type==='ac'))if(!S.furn.some(f=>f.pair===ac.id))pairIndoor(ac);
+  for(const f of S.furn.filter(f=>f.t==='acin'))if(!f.pair||!S.items.some(i=>i.id===f.pair))pairOutdoor(f);
+  for(const ac of S.items.filter(i=>i.type==='ac'))if(!S.furn.some(f=>f.pair===ac.id))S.items=S.items.filter(i=>i!==ac);
+  S.furn=S.furn.filter(f=>f.t!=='acin'||S.items.some(i=>i.id===f.pair));
+}
 function usePlanOpenings(){const p=PLANS.find(q=>q.id===S.plan);if(!p)return;planOpenings(p);$('plan-status').textContent=T().planApplied.replace('{id}',p.id);rebuild();}
 
 // Short reason under the scene when something cannot be placed; fades out by itself.
@@ -297,9 +309,10 @@ function blockReason(o,ignore){
   const zones=openingZones(S.items,ITEMS,LC(),DC()),walls=S.parts.filter(w=>w.id!==ignore);
   if(o.a){
     const r=wallRect(o);
-    if(S.furn.some(i=>layer(i.t)!=='wall'&&hits(r,itemRect(i))))return 'furn';
+    if(S.furn.some(i=>hits(r,itemRect(i))))return 'furn';
     for(const z of zones)if(hits(r,z.rect))return z.kind;
     if(innerDoorZones(walls).some(z=>hits(r,z.rect)))return 'idoor';
+    if(innerDoorZones([o]).some(z=>walls.some(w=>hits(z.rect,wallRect(w)))))return 'idoor';
     if(innerDoorZones([o]).some(z=>S.furn.some(i=>layer(i.t)==='floor'&&hits(z.rect,itemRect(i)))))return 'idoor';
     return null;
   }
@@ -329,9 +342,23 @@ function freeItemSpot(it,tx,ty){
 }
 const findRoom=id=>S.furn.find(i=>i.id===id)||S.parts.find(w=>w.id===id);
 function moveRoom(kind,id,dx,dy){
-  const o=findRoom(id);if(!o||!canMove(kind,id,dx,dy))return;
-  if(kind==='item'){o.x+=dx;o.y+=dy;clampItem(o);}else{o.a[0]+=dx;o.b[0]+=dx;o.a[1]+=dy;o.b[1]+=dy;clampWall(o);}
+  const o=findRoom(id);if(!o)return;
+  if(kind==='wall'){if(o.a[0]===o.b[0])dy=0;else dx=0;} // partitions slide across, not along themselves
+  if(!canMove(kind,id,dx,dy))return;
+  if(kind==='item'){o.x+=dx;o.y+=dy;clampItem(o);}
+  else if(!withPartitionChange(()=>{o.a[0]+=dx;o.b[0]+=dx;o.a[1]+=dy;o.b[1]+=dy;clampWall(o);}))return;
   S.sel=id;markEdited();rebuild();
+}
+// Changing a partition: sanitary items leaning on it move to the nearest wall; if one cannot, the change is undone.
+function withPartitionChange(fn){
+  const backup=JSON.stringify({p:S.parts,f:S.furn});fn();
+  for(const f of S.furn.filter(i=>FURN[i.t].against)){
+    const c=clampItem({...f});
+    if(!blocked(c,f.id)){Object.assign(f,c);continue;}
+    const s=freeItemSpot({...f},f.x,f.y);if(s){Object.assign(f,s);continue;}
+    const o=JSON.parse(backup);S.parts=o.p;S.furn=o.f;showReason('full');rebuild();return false;
+  }
+  return true;
 }
 function addFurn(t){
   const it=freeItemSpot({id:nextId++,t,x:LC()/2,y:DC()/2,r:0});
@@ -370,7 +397,8 @@ function rotateSel(){
   if(!best){$('int-status').textContent=T().noRotate;say(T().noRotate);showReason(blockReason(clampItem({...o,r}),o.id)||'full');return;}
   Object.assign(o,best);$('int-status').textContent='';markEdited();rebuild();
 }
-function deleteSel(){const id=S.sel;if(id==null)return;const f=S.furn.find(i=>i.id===id);if(f?.pair)S.items=S.items.filter(i=>i.id!==f.pair);S.furn=S.furn.filter(i=>i.id!==id);S.parts=S.parts.filter(w=>w.id!==id);S.sel=null;markEdited();rebuild();}
+function deleteSel(){const id=S.sel;if(id==null)return;const f=S.furn.find(i=>i.id===id);if(f?.pair)S.items=S.items.filter(i=>i.id!==f.pair);S.furn=S.furn.filter(i=>i.id!==id);
+  if(S.parts.some(w=>w.id===id)&&!withPartitionChange(()=>{S.parts=S.parts.filter(w=>w.id!==id);}))return;S.sel=null;markEdited();rebuild();}
 // Lengthen (dl > 0) or shorten a partition at one end. The far end and the door stay where they are.
 const wallLen=w=>Math.hypot(w.b[0]-w.a[0],w.b[1]-w.a[1]);
 function resized(w,end,dl){
@@ -388,7 +416,7 @@ function resizeWall(id,end,dl){
   const w=S.parts.find(p=>p.id===id),n=w&&resized(w,end,dl);
   if(!n||n.why){if(n){showReason(n.why);$('int-status').textContent=T().noResize;}rebuild();return;}
   delete n.why;
-  Object.assign(w,n);$('int-status').textContent='';S.sel=id;markEdited();rebuild();
+  if(!withPartitionChange(()=>Object.assign(w,n)))return;$('int-status').textContent='';S.sel=id;markEdited();rebuild();
 }
 // The +/- buttons change the free end (the one not touching an outer wall).
 function stepWall(dl){
@@ -772,7 +800,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=23');
+  const {ContainerScene}=await import('./scene.js?v=24');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};
@@ -789,3 +817,8 @@ if(startPlan)applyPlan(startPlan);
 setStep(0,{look:false});
 initInternal();
 HIST.length=0;CUR=START=snap();renderHistory();
+
+// ---------- Test hook (only with ?debug=1): used by the automated rule tests ----------
+if(new URLSearchParams(location.search).get('debug')==='1')window.__mt={S,SIZES,ITEMS,PLANS,FURN,WALLS,fits,slotsFor,span,openingBlocked,blockReason,roomAreas,LC,DC,
+  applyPlan,chooseEmpty,addItem,move,addFurn,moveRoom,addWall,resizeWall,stepDoor,deleteSel,setColour,rebuild,resetItems,resetInterior,resolveMove,resolveSkip,
+  getConflict:()=>conflict,undo,clampItem,blocked,freeItemSpot,setSize:s=>{S.size=s;resetItems();resetInterior();rebuild();},itemRect,wallRect,hits,layer,omegaClash,wallLen};
