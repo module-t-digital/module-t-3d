@@ -135,11 +135,31 @@ const span=(wall)=>{const len=wall==='front'||wall==='back'?S.size.length:S.size
 // Omegas: fixed intermediate frame posts on the long walls; openings must sit between them.
 const OMEGA_W=.15,OMEGA_GAP=.03;
 const omegaHit=(wall,u,w)=>(wall==='front'||wall==='back')&&(S.size.omegas||[]).some(p=>Math.abs(p-u)<w/2+OMEGA_W/2+OMEGA_GAP-1e-6);
+// Panel slots: walls are built from 1000 mm panels; a standard door or window replaces one panel.
+// 6 m long walls use the slots from the factory drawing; other walls: 1000 mm panels centred between
+// the corner posts and omegas (estimate until the drawings arrive); short walls: one slot in the middle.
+const PANEL=1.0,SLOTTED=new Set(['door','window']);
+function slotsFor(wall){
+  const long=wall==='front'||wall==='back',len=long?S.size.length:S.size.depth;
+  if(!long)return [+(len/2).toFixed(3)];
+  if(S.size.slots)return S.size.slots;
+  const edges=[0.16,...(S.size.omegas||[]).flatMap(p=>[p-OMEGA_W/2,p+OMEGA_W/2]),len-0.16],out=[];
+  for(let i=0;i<edges.length;i+=2){const a=edges[i],b=edges[i+1],n=Math.floor((b-a)/PANEL+.08);
+    for(let k=0;k<n;k++)out.push(+((a+b)/2+(k-(n-1)/2)*PANEL).toFixed(3));}
+  return out;
+}
+// Candidate positions for an opening on a wall: panel slots, or a 2.5 cm grid for small items.
+function cands(wall,type){
+  if(SLOTTED.has(type))return slotsFor(wall);
+  const w=ITEMS[type].width,[a,b]=span(wall),c=[];for(let u=a+w/2;u<=b-w/2+1e-6;u+=.025)c.push(+u.toFixed(3));return c;
+}
 function fits(wall,type,u,ignoreId,interior=true){
-  const w=ITEMS[type].width,[a,b]=span(wall);
-  if(u-w/2<a-1e-6||u+w/2>b+1e-6)return false;
-  if(omegaHit(wall,u,w))return false;
-  if(!S.items.every(it=>it.id===ignoreId||it.wall!==wall||Math.abs(it.u-u)>=(w+ITEMS[it.type].width)/2+GAP-1e-6))return false;
+  const w=ITEMS[type].width,[a,b]=span(wall),slot=SLOTTED.has(type);
+  if(slot&&!slotsFor(wall).some(s=>Math.abs(s-u)<.005))return false;
+  if(!slot&&(u-w/2<a-1e-6||u+w/2>b+1e-6))return false;
+  if(!slot&&omegaHit(wall,u,w))return false; // slots already sit between the omegas
+  // two panel openings may sit in neighbouring slots; otherwise keep the usual gap
+  if(!S.items.every(it=>it.id===ignoreId||it.wall!==wall||(slot&&SLOTTED.has(it.type)?Math.abs(it.u-u)>.01:Math.abs(it.u-u)>=(w+ITEMS[it.type].width)/2+GAP-1e-6)))return false;
   return !interior||!openingBlocked(wall,type,u);
 }
 // What inside blocks an opening at u: furniture items (only for doors) and partitions.
@@ -183,14 +203,12 @@ function openingBlocked(wall,type,u){
   return type==='door'&&S.furn.some(i=>layer(i.t)==='floor'&&hits(z.rect,itemRect(i)));
 }
 function freeSpot(wall,type){
-  const w=ITEMS[type].width,[a,b]=span(wall);
-  const mid=(a+b)/2,cands=[];for(let u=a+w/2;u<=b-w/2+1e-6;u+=.05)cands.push(+u.toFixed(3));
-  cands.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid));
-  return cands.find(u=>fits(wall,type,u));
+  const [a,b]=span(wall),mid=(a+b)/2,c=[...cands(wall,type)].sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid));
+  return c.find(u=>fits(wall,type,u));
 }
 function resetItems(){S.items=[];for(const [wall,type,u] of S.size.defaults){const v=nearestFit(wall,type,u);if(v!==undefined)S.items.push({id:nextId++,wall,type,u:v});}}
 // Nearest position to u where the opening fits (plans are read from drawings, so nudge if needed).
-function nearestFit(wall,type,u){for(let k=0;k<=80;k++)for(const s of k?[1,-1]:[1]){const v=+(u+s*k*.025).toFixed(3);if(fits(wall,type,v))return v;}}
+function nearestFit(wall,type,u){return [...cands(wall,type)].sort((p,q)=>Math.abs(p-u)-Math.abs(q-u)).find(v=>fits(wall,type,v));}
 
 // ---------- Interior ----------
 const LC=()=>Math.round(S.size.length*100),DC=()=>Math.round(S.size.depth*100),MARGIN=10;
@@ -411,7 +429,7 @@ function renderHistory(){const st=startState();$('undo').disabled=!HIST.length;$
 
 function rebuild(){
   record();
-  if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],items:S.items,selectedWall:S.step===OPEN?S.wall:null,
+  if(scene)scene.build({size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],slots:Object.fromEntries(WALLS.map(w=>[w,slotsFor(w)])),items:S.items,selectedWall:S.step===OPEN?S.wall:null,
     showDims:S.dims&&S.step!==OPEN&&S.step!==INT,interior:{items:S.furn,walls:S.parts,sel:S.step===INT?S.sel:null,warn:conflict&&S.step===OPEN?[...conflict.blk.furn,...conflict.blk.parts].map(o=>o.id):[]},cutaway:S.step===INT||!!(conflict&&S.step===OPEN),editRoom:S.step===INT});
   $('readout').textContent=T().readout(sz(),S.delivery);renderDelivery();$('head-ref').textContent=S.plan&&!S.edited?S.plan:S.size.ref;
   $('hint').textContent=S.step===INT?T().hintRoom:T().hint;$('furn-chip').hidden=!(S.step===INT&&S.furn.some(i=>!FURN[i.t].elec&&!WET.has(i.t)));$('stage').dataset.mode=S.step===INT?'interior':'';
@@ -520,9 +538,10 @@ const summaryText=()=>{
 
 // ---------- Actions ----------
 function move(it,dir){
-  const [a,b]=span(it.wall);let u=it.u,first;hideConflict();
-  for(let k=0;k<60;k++){u=+(u+dir*.05).toFixed(3);if(u<a||u>b)break;
-    if(Math.abs(u-it.u)<STEP-1e-6)continue;
+  let first;hideConflict();
+  const slot=SLOTTED.has(it.type),list=cands(it.wall,it.type).filter(v=>dir>0?v>it.u+.005:v<it.u-.005).sort((p,q)=>dir*(p-q));
+  for(const u of list){
+    if(!slot&&Math.abs(u-it.u)<STEP-1e-6)continue;
     if(fits(it.wall,it.type,u,it.id)){
       if(first!==undefined){showConflict({id:it.id,wall:it.wall,type:it.type,u:first,skipU:u});return;}
       it.u=u;S.openEdited=true;markEdited();rebuild();return;}
@@ -535,7 +554,7 @@ function addItem(type){
   const u=freeSpot(S.wall,type),t=T();hideConflict();
   if(u===undefined){
     // room on the wall, but something inside is in the way: offer to move it
-    const w=ITEMS[type].width,[a,b]=span(S.wall),mid=(a+b)/2,c=[];for(let v=a+w/2;v<=b-w/2+1e-6;v+=.05)c.push(+v.toFixed(3));
+    const [a,b]=span(S.wall),mid=(a+b)/2,c=[...cands(S.wall,type)];
     c.sort((p,q)=>Math.abs(p-mid)-Math.abs(q-mid));const v=c.find(x=>fits(S.wall,type,x,undefined,false));
     if(v!==undefined){showConflict({wall:S.wall,type,u:v});return;}
     $('add-status').textContent=t.noRoom.replace('{wall}',t.walls[S.wall].toLowerCase());return;}
@@ -639,7 +658,7 @@ function useRef(ref){const m=/^([A-Z]+)(\d{4})(\d+)$/.exec(ref);if(!m)return;try
 let views=[];
 function captureViews(){
   if(!scene)return [];
-  const base={size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
+  const base={size:sz(),extras:S.opts,frameHex:colour(S.frame).hex,panelHex:colour(S.panel).hex,wood:S.panel==='wood',omegas:S.size.omegas||[],slots:Object.fromEntries(WALLS.map(w=>[w,slotsFor(w)])),items:S.items,selectedWall:null,showDims:false,interior:{items:S.furn,walls:S.parts,sel:null},editRoom:false};
   const out=[{src:scene.capture({...base,cutaway:false},35,18),cap:'Exterior'},{src:scene.capture({...base,cutaway:false},-145,18),cap:'Exterior, rear side'}];
   if(S.furn.length||S.parts.length)out.push({src:scene.capture({...base,cutaway:true},0,76,{room:true}),cap:'Interior layout'});
   rebuild();return out;
@@ -708,7 +727,7 @@ if(['flatpack','monoblock'].includes(q.get('delivery')))S.delivery=q.get('delive
 resetItems();resetInterior();
 const startPlan=PLANS.find(p=>p.id===q.get('plan'));if(startPlan){S.size=SIZES.find(s=>s.id===startPlan.size);resetInterior();}
 try{
-  const {ContainerScene}=await import('./scene.js?v=18');
+  const {ContainerScene}=await import('./scene.js?v=19');
   scene=new ContainerScene($('canvas-host'),$('label-host'));
   scene.onPick=({wall})=>{if(wall&&S.step!==INT)selectWall(wall);};
   scene.onRoomPick=sel=>{S.sel=sel?sel.id:null;rebuild();};

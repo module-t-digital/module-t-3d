@@ -75,6 +75,7 @@ export class ContainerScene{
       selBad:new THREE.MeshBasicMaterial({color:0xd0273e,transparent:true,opacity:.3,depthWrite:false}),
       lineOk:new THREE.LineBasicMaterial({color:0x2e9a52}),lineBad:new THREE.LineBasicMaterial({color:0xd0273e}),
       dark:new THREE.MeshStandardMaterial({color:0x22272b,roughness:.6}),
+      joint:new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.22}),
       pvc:new THREE.MeshStandardMaterial({color:0xf4f5f4,roughness:.35}),
       glass:new THREE.MeshStandardMaterial({color:0x50687a,roughness:.04,metalness:.55,transparent:true,opacity:.6,envMapIntensity:1.6}),
       metal:new THREE.MeshStandardMaterial({color:0xb9bec2,roughness:.25,metalness:.9}),
@@ -181,6 +182,18 @@ export class ContainerScene{
     for(const [x,z] of corners)this.box(POST,H-BASE-TOP,POST,F,[x,H/2+(BASE-TOP)/2,z]);
     // Walls with openings.
     for(const wall of ['front','back','left','right'])this.buildWall(wall,cfg.items.filter(i=>i.wall===wall),L,D,H);
+    // Panel joints: 1000 mm panels, joints at the slot edges (not across door or window openings).
+    for(const wall of ['front','back','left','right']){
+      const f=wallFrame(wall,L,D),a=new THREE.Vector3(...f.a),n=new THREE.Vector3(...f.n),o=new THREE.Vector3(...f.o),rot=Math.atan2(-a.z,a.x);
+      const ops=cfg.items.filter(i=>i.wall===wall&&ITEMS[i.type].opening).map(i=>[i.u-ITEMS[i.type].width/2-.02,i.u+ITEMS[i.type].width/2+.02]);
+      const om=(cfg.omegas||[]).filter(()=>wall==='front'||wall==='back');
+      const joints=[...new Set((cfg.slots?.[wall]||[]).flatMap(s=>[+(s-.5).toFixed(3),+(s+.5).toFixed(3)]))];
+      for(const u of joints){
+        if(u<.2||u>f.len-.2||om.some(p=>Math.abs(p-u)<.12)||ops.some(([p,q])=>u>p&&u<q))continue;
+        const p=o.clone().addScaledVector(a,u).addScaledVector(n,-INSET+.002);p.y=(BASE+H-TOP)/2;
+        this.box(.012,H-BASE-TOP,.004,this.mat.joint,p.toArray(),rot,this.open,false);
+      }
+    }
     // Omegas: fixed intermediate frame posts on the long walls, bolted top and bottom, with lifting eyes on the roof rail.
     for(const wall of ['front','back'])for(const u of cfg.omegas||[]){
       const f=wallFrame(wall,L,D),a=new THREE.Vector3(...f.a),n=new THREE.Vector3(...f.n),p=new THREE.Vector3(...f.o).addScaledVector(a,u),rot=Math.atan2(-a.z,a.x);
